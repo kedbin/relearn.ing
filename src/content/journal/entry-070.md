@@ -26,6 +26,8 @@ In the [last entry](/journal/entry-069/), Pi on my phone handed work to an agent
 
 Open [unkernel.dev](https://unkernel.dev/) in a supported browser and there's a Linux desktop with a shell. No account, no Docker install, no remote machine to provision. The page downloads a kernel and a system image, and your device runs them. The hosted demo can route guest internet traffic through a proxy, but the commands themselves aren't running on that proxy.
 
+The [terminal on this page](#run-linux) uses the same WTerm renderer with a smaller BusyBox guest. Boot it and type `uname -a`. The guest runs in your browser, with networking off and no folder from your device mounted into it.
+
 ## A demo people could pass around
 
 [Unkernel's first tagged release](https://github.com/pithings/unkernel/releases/tag/v0.1.0-261115-26d0873) went up November 15. On November 23, Farid Zakaria [showed Trynix running Firefox inside Firefox](https://fzakaria.com/2026/11/23/2035-came-early/) after switching it from QEMU in the browser to Unkernel. That demo drew over a thousand points on [Hacker News](https://news.ycombinator.com/item?id=50624497). On November 28, [Peerd merged its switch from CheerpX to Unkernel](https://github.com/NotASithLord/peerd/pull/646). An [Agent Mesh issue](https://github.com/google/agentmesh/issues/973) proposes doing something similar; that one isn't a shipped integration.
