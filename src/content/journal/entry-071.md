@@ -8,6 +8,7 @@ highlights:
   - "What looks like a mistake in one game can put you in your strongest position in another."
   - "A good shortcut gets you to the work sooner. A bad one gets you credit without doing the work."
   - "Before getting better at the game, ask whether you'd still want the prize if nobody kept score."
+audioUrl: "https://audio.relearn.ing/entry-071.mp3"
 publish_social: false
 linkedin: |
   Before You Try to Win, Learn What Counts
@@ -51,3 +52,5 @@ When I’m stuck, I want to ask what actually counts as winning here. Then I wan
 The first answer might change how I play. The second might tell me I’m in the wrong game. That doesn’t make every rule an obstacle to outsmart. Some rules protect people who trusted me to do the job. But some of the rules I feel stuck inside turn out to be habits nobody ever asked me to keep.
 
 Sometimes the best move is to sit down. You still have to know what you’ll do when you get there.
+
+*Voiceover: generated with Breeze TTS 2 (BreezeBlue) using my own recorded voice, under the BreezeBlue Research and Non-Commercial License v1.1. This site is non-monetized.*
