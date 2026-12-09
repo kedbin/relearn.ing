@@ -12,6 +12,7 @@ import SeriesNext from '../../components/article/SeriesNext.astro';
 import ArticlePen from '../../components/article/pen/ArticlePen.astro';
 import ControlCenter from '../../components/article/control-center/ControlCenter.astro';
 import UnkernelLab from '../../components/article/unkernel-lab/UnkernelLab.astro';
+import VoiceLab from '../../components/article/voice-lab/VoiceLab.astro';
 import { tocHeadings, shouldShowToc, bodyEmbedsVideo } from '../../components/article/article-utils';
 import {
   getEntries, entryNo, domainOf, topicOf, domainDotClass, readingTime, formatDate, relatedEntries, neighbours,
@@ -91,6 +92,7 @@ const related = series.length > 1 ? [] : relatedEntries(entry, all, 3);
 
     {entry.id === 'entry-069' && <ControlCenter />}
     {entry.id === 'entry-070' && <UnkernelLab />}
+    {entry.id === 'entry-072' && <VoiceLab />}
 
     <!-- ───────── Series + takeaways ───────── -->
     {(series.length > 1 || d.highlights.length > 0) && (

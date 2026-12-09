@@ -1,0 +1,238 @@
+---
+/**
+ * FIG. 01 and FIG. 02 for journal entry 072.
+ *
+ * FIG. 01 runs Cactus Whistle, a 16.9 MB speech-to-text model, in this tab. It transcribes either
+ * the opening of entry 071's narration (my voice through Breeze TTS 2) or a short clip from the
+ * reader's microphone, with optional vocabulary hints, then plays the audio back word by word using
+ * Whistle's own timestamps. Nothing loads until the reader clicks, and audio never leaves the tab.
+ *
+ * FIG. 02 is the typing-vs-talking time model (model.ts): entry speed is only one term.
+ *
+ * Layers: without JS both figures read as static explanations (script, pipeline, default bars).
+ * Palette roles only; JS sets widths and text, never colors.
+ */
+import { CLIP_SCRIPT, DEFAULTS, compare, seconds } from './model';
+const WHISTLE_REV = '88cb00eeb8928ddbcd410b491584f938ba030b07';
+const modelUrl = `https://huggingface.co/Cactus-Compute/whistle/resolve/${WHISTLE_REV}/whistle.cact`;
+
+const first = compare(DEFAULTS);
+const max = Math.max(first.type.total, first.talk.total);
+const pct = (v: number) => `${((v / max) * 100).toFixed(2)}%`;
+---
+
+<voice-lab id="voice-lab" data-state="idle" data-model-url={modelUrl} data-script={CLIP_SCRIPT}>
+  <section class="vl" aria-labelledby="vl-h">
+    <p class="kicker">FIG. 01 <i></i> SPEECH IN, SPEECH OUT, ONE TAB</p>
+    <h2 id="vl-h">My narration, <em>heard back by a 17 MB model</em></h2>
+    <p class="intro">
+      The clip is the opening of <a href="/journal/entry-071/">entry 071</a>: my recorded voice, cloned and read by Breeze TTS 2.
+      Press <b>Transcribe</b> and this tab downloads <a href="https://huggingface.co/Cactus-Compute/whistle">Cactus Whistle</a>
+      once, then turns the audio back into text on your device. Try it with and without the vocabulary hint.
+    </p>
+
+    <div class="plate">
+      <div class="desk">
+        <fieldset class="pick">
+          <legend>Audio</legend>
+          <div class="opts">
+            <label><input type="radio" name="vl-src" value="clip" checked class="sr-only" /><span><b>Narration clip</b><small>11.8 s · entry 071 · Breeze TTS 2</small></span></label>
+            <label><input type="radio" name="vl-src" value="mic" class="sr-only" /><span><b>Your microphone</b><small>Up to 15 s · stays in this tab</small></span></label>
+          </div>
+        </fieldset>
+        <div class="pick">
+          <label class="legend" for="vl-kw">Vocabulary hint</label>
+          <input id="vl-kw" class="kw num" type="text" value="jiu-jitsu" autocomplete="off" spellcheck="false" />
+          <p class="hint">Whistle biases toward these words. Clear the box to hear its unaided guess.</p>
+        </div>
+      </div>
+
+      <div class="actions">
+        <button type="button" class="primary" data-run hidden>Transcribe</button>
+        <button type="button" data-record hidden>Record</button>
+        <button type="button" data-stop hidden>Stop</button>
+        <audio data-audio preload="none" src="/voice-lab/narration-071-opening.mp3" controls></audio>
+      </div>
+      <p class="status num" data-status role="status" aria-live="polite"></p>
+
+      <div class="readout">
+        <figure class="col">
+          <figcaption>What the script says</figcaption>
+          <p class="script">{CLIP_SCRIPT}</p>
+        </figure>
+        <figure class="col">
+          <figcaption>What Whistle heard <span class="score num" data-score></span></figcaption>
+          <p class="heard" data-heard aria-live="polite"><span class="placeholder">Not run yet. The transcript appears here, word by word, with timestamps.</span></p>
+        </figure>
+      </div>
+
+      <dl class="meters num" data-meters hidden>
+        <div><dt>Download</dt><dd data-m="download">–</dd></div>
+        <div><dt>Model load</dt><dd data-m="load">–</dd></div>
+        <div><dt>Transcribe</dt><dd data-m="run">–</dd></div>
+        <div><dt>Faster than real time</dt><dd data-m="rtf">–</dd></div>
+      </dl>
+      <noscript><p class="fine">The live demo needs JavaScript. The script above is what the narration says.</p></noscript>
+      <p class="fine">
+        First run downloads 16.9 MB of weights from Hugging Face (pinned revision) plus a 1.2 MB WebAssembly engine from this site.
+        Whistle runs on the CPU, single-threaded, in a background worker. No audio or text is uploaded.
+        Engine and weights are Apache-2.0: <a href="/voice-lab/LICENSES.txt">licenses and sources</a>.
+      </p>
+    </div>
+  </section>
+
+  <section class="vl" aria-labelledby="vl-h2" id="typing-vs-talking">
+    <p class="kicker">FIG. 02 <i></i> WHERE THE SECONDS GO</p>
+    <h2 id="vl-h2">Talking is faster, <em>until you count the rest</em></h2>
+    <p class="intro">
+      Speech beat a phone keyboard about 3× in Stanford and Baidu's test. But a prompt also costs thinking time, which no input
+      method removes, and fixing words the recognizer got wrong. Move the sliders; the planning share comes from Gould's dictation studies.
+    </p>
+
+    <div class="plate">
+      <div class="bars" aria-hidden="true">
+        <div class="bar-row">
+          <span class="who">Typing</span>
+          <div class="track">
+            <i class="seg think" data-seg="type-think" style={`width:${pct(first.type.think)}`}></i><i class="seg enter" data-seg="type-enter" style={`width:${pct(first.type.enter)}`}></i>
+          </div>
+          <span class="tot num" data-tot="type">{seconds(first.type.total)}</span>
+        </div>
+        <div class="bar-row">
+          <span class="who">Talking</span>
+          <div class="track">
+            <i class="seg think" data-seg="talk-think" style={`width:${pct(first.talk.think)}`}></i><i class="seg enter talk" data-seg="talk-enter" style={`width:${pct(first.talk.enter)}`}></i><i class="seg fix" data-seg="talk-fix" style={`width:${pct(first.talk.fix)}`}></i>
+          </div>
+          <span class="tot num" data-tot="talk">{seconds(first.talk.total)}</span>
+        </div>
+        <ul class="legend-row num">
+          <li><i class="seg think"></i>Thinking</li><li><i class="seg enter"></i>Typing</li><li><i class="seg enter talk"></i>Speaking</li><li><i class="seg fix"></i>Fixing + waiting</li>
+        </ul>
+      </div>
+      <p class="verdict" data-verdict role="status" aria-live="polite">
+        Talking is <b>{first.speedup.toFixed(1)}×</b> faster for this prompt.
+      </p>
+
+      <div class="sliders">
+        <label><span>Prompt length <output class="num" data-out="words">{DEFAULTS.words} words</output></span>
+          <input type="range" data-p="words" min="10" max="400" step="10" value={DEFAULTS.words} /></label>
+        <label><span>Typing speed <output class="num" data-out="typeWpm">{DEFAULTS.typeWpm} wpm</output></span>
+          <input type="range" data-p="typeWpm" min="20" max="140" step="1" value={DEFAULTS.typeWpm} /></label>
+        <label><span>Speaking speed <output class="num" data-out="speakWpm">{DEFAULTS.speakWpm} wpm</output></span>
+          <input type="range" data-p="speakWpm" min="90" max="200" step="1" value={DEFAULTS.speakWpm} /></label>
+        <label><span>Recognizer word errors <output class="num" data-out="wer">{DEFAULTS.wer * 100}%</output></span>
+          <input type="range" data-p="wer" min="0" max="25" step="0.5" value={DEFAULTS.wer * 100} /></label>
+        <label><span>Seconds to fix one word <output class="num" data-out="fixSeconds">{DEFAULTS.fixSeconds} s</output></span>
+          <input type="range" data-p="fixSeconds" min="0" max="20" step="0.5" value={DEFAULTS.fixSeconds} /></label>
+        <label><span>Share spent planning <output class="num" data-out="thinkShare">{DEFAULTS.thinkShare * 100}%</output></span>
+          <input type="range" data-p="thinkShare" min="0" max="85" step="1" value={DEFAULTS.thinkShare * 100} /></label>
+      </div>
+      <div class="presets" role="group" aria-label="Presets">
+        <span class="legend">Presets</span>
+        <button type="button" data-preset="phone">Phone, just entering text</button>
+        <button type="button" data-preset="compose">Composing (planning ≈ ⅔)</button>
+        <button type="button" data-preset="code">Desk, code-heavy prompt</button>
+      </div>
+      <p class="fine">
+        Defaults: 52 vs 153 wpm (Ruan et al., phone keyboard vs speech, English), 4% word errors (about Cohere Transcribe 2 Nano's
+        published English FLEURS figure), 0.2 s to text after release (my Hex logs). The fix cost is an assumption; set your own.
+        The “code-heavy” preset assumes 80 wpm typing and 12% errors on identifiers and paths: also an assumption, not a measurement.
+      </p>
+    </div>
+  </section>
+</voice-lab>
+
+<script>
+  import './lab';
+</script>
+
+<style>
+  voice-lab { display: block; color: rgb(var(--text)); }
+  voice-lab [hidden] { display: none !important; }
+  .vl { width: min(calc(100% - 2.5rem), 64rem); margin: clamp(2.75rem, 6vw, 4rem) auto 0; scroll-margin-top: 5rem; }
+  .kicker { color: rgb(var(--accent)); font: 600 .68rem/1.3 "Geist Mono Variable", monospace; letter-spacing: .1em; }
+  .kicker i { display: inline-block; width: 1.1rem; height: 1px; margin-inline: .2rem; background: currentColor; vertical-align: middle; }
+  h2 { font: 400 clamp(2.2rem, 5.2vw, 3.6rem)/.98 "Instrument Serif", Georgia, serif; letter-spacing: -.015em; margin: .55rem 0 .9rem; }
+  h2 em { color: rgb(var(--accent)); }
+  .intro { max-width: 44rem; margin-bottom: 1.2rem; color: rgb(var(--muted)); font: 400 1.06rem/1.45 "Newsreader Variable", Georgia, serif; }
+  .intro a, .fine a { color: rgb(var(--accent)); text-decoration: underline; text-underline-offset: 2px; }
+  .intro b { color: rgb(var(--text)); font-weight: 600; }
+  .plate { border: 1px solid rgb(var(--surface-2)); background: rgb(var(--surface)); padding: clamp(.9rem, 3vw, 1.6rem); }
+
+  .desk { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: .9rem 1.2rem; }
+  legend, .legend { display: block; margin-bottom: .4rem; color: rgb(var(--muted)); font: 600 .66rem/1.3 "Geist Mono Variable", monospace; letter-spacing: .08em; text-transform: uppercase; }
+  .opts { display: grid; gap: .35rem; }
+  .opts label { display: block; cursor: pointer; }
+  .opts span { display: block; min-height: 2.75rem; padding: .45rem .7rem; border: 1px solid rgb(var(--surface-2)); background: rgb(var(--bg)); }
+  .opts b { display: block; font: 650 .86rem/1.25 "Geist Variable", sans-serif; }
+  .opts small, .hint { display: block; color: rgb(var(--muted)); font: 500 .72rem/1.35 "Geist Variable", sans-serif; }
+  .opts label:hover span { border-color: rgb(var(--metal)); }
+  .opts input:checked + span { border-color: rgb(var(--accent)); box-shadow: inset 3px 0 rgb(var(--accent)); }
+  .opts input:focus-visible + span { outline: 2px solid rgb(var(--accent)); outline-offset: 2px; }
+  .kw { width: 100%; min-height: 2.75rem; padding: .45rem .7rem; border: 1px solid rgb(var(--surface-2)); background: rgb(var(--bg)); color: rgb(var(--text)); font-size: .86rem; }
+  .kw:focus-visible { outline: 2px solid rgb(var(--accent)); outline-offset: 2px; }
+  .hint { margin-top: .35rem; }
+
+  .actions { display: flex; flex-wrap: wrap; align-items: center; gap: .55rem; margin-top: 1rem; }
+  .actions audio { height: 2.5rem; flex: 1 1 14rem; min-width: 0; }
+  button { min-height: 2.75rem; padding: .4rem .8rem; border: 1px solid rgb(var(--line) / 24%); background: rgb(var(--bg)); color: rgb(var(--text)); font: 600 .8rem/1.2 "Geist Variable", sans-serif; cursor: pointer; }
+  button:not(:disabled):hover, button:focus-visible { border-color: rgb(var(--accent)); }
+  button:focus-visible { outline: 2px solid rgb(var(--accent)); outline-offset: 2px; }
+  button:disabled { opacity: .5; cursor: progress; }
+  .primary { border-color: rgb(var(--accent)); color: rgb(var(--accent)); }
+  voice-lab[data-state="recording"] [data-stop] { border-color: rgb(var(--accent)); color: rgb(var(--accent)); }
+  .status { min-height: 1.2em; margin-top: .6rem; color: rgb(var(--muted)); font-size: .74rem; }
+
+  .readout { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 1rem; margin-top: 1rem; border-top: 1px solid rgb(var(--surface-2)); padding-top: 1rem; }
+  .readout:has(> figure[hidden]) { grid-template-columns: minmax(0, 1fr); }
+  .col figcaption { display: flex; justify-content: space-between; gap: .5rem; margin-bottom: .4rem; color: rgb(var(--muted)); font: 600 .66rem/1.3 "Geist Mono Variable", monospace; letter-spacing: .08em; text-transform: uppercase; }
+  .score { color: rgb(var(--accent)); letter-spacing: .02em; }
+  .script, .heard { font: 400 1.08rem/1.55 "Newsreader Variable", Georgia, serif; }
+  .script { color: rgb(var(--muted)); }
+  .heard { min-height: 6.5rem; }
+  .placeholder { color: rgb(var(--faint)); font-style: italic; }
+  .heard :global(.w) { border-bottom: 1px solid transparent; transition: background-color .12s, color .12s; }
+  .heard :global(.w.unsure) { border-bottom: 1px dashed rgb(var(--work)); }
+  .heard :global(.w.on) { background: rgb(var(--accent) / 16%); color: rgb(var(--accent)); }
+
+  .meters { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); margin-top: 1rem; border: 1px solid rgb(var(--surface-2)); }
+  .meters div { padding: .5rem .65rem; border-inline-start: 1px solid rgb(var(--surface-2)); }
+  .meters div:first-child { border-inline-start: 0; }
+  .meters dt { color: rgb(var(--muted)); font-size: .64rem; letter-spacing: .06em; text-transform: uppercase; }
+  .meters dd { margin-top: .15rem; font-size: .95rem; font-weight: 600; }
+  .fine { margin-top: .9rem; max-width: 48rem; color: rgb(var(--muted)); font: 500 .74rem/1.5 "Geist Variable", sans-serif; }
+
+  .bars { display: grid; gap: .6rem; }
+  .bar-row { display: grid; grid-template-columns: 4.6rem minmax(0, 1fr) 6.2rem; align-items: center; gap: .7rem; }
+  .who { font: 650 .82rem/1 "Geist Variable", sans-serif; }
+  .track { display: flex; height: 1.6rem; background: rgb(var(--bg)); border: 1px solid rgb(var(--surface-2)); overflow: hidden; }
+  .seg { display: block; height: 100%; transition: width .25s cubic-bezier(.22, 1, .36, 1); }
+  .seg.think { background: rgb(var(--metal) / 55%); }
+  .seg.enter { background: rgb(var(--muted)); }
+  .seg.enter.talk { background: rgb(var(--eng)); }
+  .seg.fix { background: rgb(var(--work)); }
+  .tot { text-align: right; font-size: .82rem; white-space: nowrap; }
+  .legend-row { display: flex; flex-wrap: wrap; gap: .4rem 1rem; margin-top: .2rem; color: rgb(var(--muted)); font-size: .68rem; list-style: none; padding: 0; }
+  .legend-row li { display: inline-flex; align-items: center; gap: .35rem; }
+  .legend-row .seg { width: .7rem; height: .7rem; }
+  .verdict { margin-top: 1rem; font: 400 1.3rem/1.35 "Newsreader Variable", Georgia, serif; }
+  .verdict :global(b) { color: rgb(var(--accent)); font-weight: 600; }
+  .verdict :global(small) { display: block; margin-top: .2rem; color: rgb(var(--muted)); font: 500 .76rem/1.4 "Geist Variable", sans-serif; }
+  .sliders { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: .9rem 1.4rem; margin-top: 1.1rem; padding-top: 1rem; border-top: 1px solid rgb(var(--surface-2)); }
+  .sliders label { display: block; }
+  .sliders span { display: flex; justify-content: space-between; gap: .4rem; color: rgb(var(--muted)); font: 600 .72rem/1.3 "Geist Variable", sans-serif; }
+  .sliders output { color: rgb(var(--text)); font-size: .74rem; }
+  .sliders input { display: block; width: 100%; height: 1.8rem; accent-color: rgb(var(--accent)); cursor: ew-resize; }
+  .presets { display: flex; flex-wrap: wrap; align-items: center; gap: .45rem; margin-top: .9rem; }
+  .presets .legend { margin: 0 .3rem 0 0; }
+  .presets button[aria-pressed="true"] { border-color: rgb(var(--accent)); color: rgb(var(--accent)); }
+
+  @media (max-width: 720px) {
+    .desk, .readout { grid-template-columns: minmax(0, 1fr); }
+    .sliders { grid-template-columns: minmax(0, 1fr); }
+    .meters { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .meters div:nth-child(3) { border-inline-start: 0; }
+    .meters div:nth-child(n + 3) { border-top: 1px solid rgb(var(--surface-2)); }
+  }
+  @media (prefers-reduced-motion: reduce) { .seg { transition: none; } }
+</style>

@@ -1,0 +1,23 @@
+relearn.ing voice lab (journal entry 072): third-party components
+=================================================================
+
+1. Cactus runtime 4.0.0, WebAssembly build (cactus.js, cactus.wasm)
+   Source:   https://huggingface.co/Cactus-Compute/cactus/tree/1a028f5a3972b67dd8d8752f882113d475e7ec4c/releases/4.0.0/wasm
+   Project:  https://github.com/cactus-compute/cactus
+   License:  Apache License 2.0 (as declared on the Hugging Face repository)
+   SHA-256:  cactus.js   bb61bcf0c48712bfb9cd0ade8f0748889dfde9944ac308220f42afbc605f82bc
+             cactus.wasm 4198b30795ded7739fe6c9e80bf26d5a844767c081574d40c8dc0487cde8b4b6
+   Served unmodified from this site.
+
+2. Whistle speech-to-text weights (whistle.cact, 16,919,407 bytes)
+   Source:   https://huggingface.co/Cactus-Compute/whistle/tree/88cb00eeb8928ddbcd410b491584f938ba030b07
+   License:  Apache License 2.0
+   SHA-256:  b6e02f048568ac5d01a2042556c658061e699acbc0aa2a1439f52f3d461dffeb
+   Not stored on this site: your browser downloads it from Hugging Face when you press Transcribe.
+
+3. narration-071-opening.mp3
+   The first 11.8 seconds of the entry 071 narration, generated with Breeze TTS 2 (BreezeBlue) from
+   the author's own recorded voice, used under the BreezeBlue Research and Non-Commercial License v1.1.
+   This site is non-monetized.
+
+Apache License 2.0: https://www.apache.org/licenses/LICENSE-2.0
