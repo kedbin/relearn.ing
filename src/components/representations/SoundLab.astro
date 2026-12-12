@@ -1,0 +1,93 @@
+---
+const cuts = [
+  ['full', 'Original', '100%', 'Fine streaks extend well above 4 kHz.'],
+  ['2400', 'Below 2,400 Hz', '85.4%', 'The upper streaks largely disappear. Listen for the “s” sounds.'],
+  ['600', 'Below 600 Hz', '65.4%', 'Only a narrow strip at the bottom remains. Can you still make out “she” and “keys”?'],
+];
+---
+<sound-plate class="experiment block">
+  <div class="label">One sentence · 37,926 samples</div>
+  <div class="row" role="group" aria-label="Keep frequencies">
+    {cuts.map(([name, label, energy, hint], i) => <button type="button" data-name={name} data-energy={energy} data-hint={hint} aria-pressed={i === 0}>{label}</button>)}
+  </div>
+  <div class="plate" aria-hidden="true" data-cut="full">
+    <div class="ordinate">Wave</div><div class="wave trace"></div>
+    <div class="ticks"><span>8 kHz</span><span>4</span><span>0</span></div>
+    <div class="spectrum trace"></div>
+    <div class="timeline"><span>0 s</span><span>0.86</span><span>1.72 s</span></div>
+    <div class="cursor" hidden></div>
+  </div>
+  <div class="row"><button class="listen" type="button">Play sentence</button><span>“I didn’t say she stole the keys.”</span></div>
+  <audio preload="none" src="/representations/full.wav"></audio>
+  <output aria-live="polite">100% of signal energy kept. Fine streaks extend well above 4 kHz.</output>
+  <details>
+    <summary>What’s being measured?</summary>
+    The first 1.72 seconds of the plain AI reading, decoded at 22,050 samples a second. The wave shows the high and low samples in each slice. Below it, stronger frequencies leave darker ink in day mode and brighter ink at night. The plot stops at 8 kHz, though the original audio extends higher. Each filtered clip zeros out frequencies above the chosen limit in a Fourier transform of the whole clip. Energy compares sums of squared samples, not loudness or meaning.
+  </details>
+</sound-plate>
+<style>
+  @media (max-width: 480px) { .row [data-name] { flex: 1 1 100%; } }
+  .plate { position: relative; display: grid; grid-template-columns: 3rem 1fr; gap: .7rem .5rem; margin-block: 1.6rem 1.2rem; font: .75rem/1 'Geist Mono Variable', monospace; color: rgb(var(--muted)); }
+  .trace { position: relative; background: rgb(var(--surface)); }
+  .trace::after { content: ''; display: block; inset: 0; position: absolute; background: rgb(var(--accent)); mask: var(--mask) center/100% 100% no-repeat; }
+  .wave { height: clamp(4rem, 10vw, 6.5rem); }
+  .wave::after { --mask: url('/representations/full-wave.png'); background: rgb(var(--text)); }
+  .spectrum { height: clamp(8rem, 24vw, 12rem); }
+  .spectrum::after { --mask: url('/representations/full.png'); }
+  [data-cut='2400'] .wave::after { --mask: url('/representations/2400-wave.png'); }
+  [data-cut='2400'] .spectrum::after { --mask: url('/representations/2400.png'); }
+  [data-cut='600'] .wave::after { --mask: url('/representations/600-wave.png'); }
+  [data-cut='600'] .spectrum::after { --mask: url('/representations/600.png'); }
+  .trace::before { position: absolute; content: ''; top: 50%; width: 100%; border-top: 1px solid rgb(var(--line) / .12); }
+  .ordinate { align-self: center; text-align: right; }
+  .ticks, .timeline { display: flex; justify-content: space-between; }
+  .ticks { flex-direction: column; text-align: right; }
+  .timeline { grid-column: 2; }
+  .cursor { position: absolute; grid-area: 1 / 2 / 3 / 3; height: 100%; width: 2px; background: rgb(var(--text)); outline: 1px solid rgb(var(--bg)); }
+  .listen { color: rgb(var(--accent)); min-width: 9rem; }
+  details { margin-top: .8rem; font-size: .9rem; color: rgb(var(--muted)); }
+  summary { cursor: pointer; padding-block: .6rem; color: rgb(var(--accent)); }
+</style>
+<script>
+  customElements.define('sound-plate', class extends HTMLElement {
+    disconnectedCallback() { this.querySelector('audio')?.pause(); }
+    connectedCallback() {
+      const audio = this.querySelector('audio')!;
+      const play = this.querySelector<HTMLButtonElement>('.listen')!;
+      const cuts = this.querySelectorAll<HTMLButtonElement>('[data-name]');
+      const plate = this.querySelector<HTMLElement>('.plate')!;
+      const cursor = this.querySelector<HTMLElement>('.cursor')!;
+      const status = this.querySelector('output')!;
+      let frame = 0;
+      const tick = () => {
+        cursor.style.left = (100 * audio.currentTime / 1.72) + '%';
+        if (!audio.paused) frame = requestAnimationFrame(tick);
+      };
+      const reset = () => {
+        cancelAnimationFrame(frame);
+        cursor.hidden = true;
+        play.textContent = 'Play sentence';
+      };
+      for (const cut of cuts) cut.onclick = () => {
+        audio.pause(); reset();
+        for (const option of cuts) option.setAttribute('aria-pressed', String(option === cut));
+        plate.dataset.cut = cut.dataset.name;
+        audio.src = '/representations/' + cut.dataset.name + '.wav';
+        status.textContent = cut.dataset.energy + ' of signal energy kept. ' + cut.dataset.hint;
+      };
+      audio.onplaying = () => {
+        play.textContent = 'Stop';
+        if (!matchMedia('(prefers-reduced-motion: reduce)').matches) {
+          cursor.hidden = false; cancelAnimationFrame(frame); tick();
+        }
+      };
+      audio.onpause = () => { if (audio.paused) reset(); };
+      play.onclick = async () => {
+        if (!audio.paused) { audio.pause(); audio.currentTime = 0; return; }
+        try { await audio.play(); } catch (e) {
+          if ((e as Error).name !== 'AbortError') status.textContent = 'Playback unavailable. Compare the frequency bands above instead.';
+        }
+      };
+    }
+  });
+</script>

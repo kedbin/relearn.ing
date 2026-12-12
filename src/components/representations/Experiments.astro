@@ -1,0 +1,60 @@
+---
+import BuildLab from './BuildLab.astro';
+import VoiceSwap from './VoiceSwap.astro';
+import StressLab from './StressLab.astro';
+import SoundLab from './SoundLab.astro';
+import PixelLab from './PixelLab.astro';
+import ContextLab from './ContextLab.astro';
+
+// Keep the article in the Markdown collection (search, RSS, headings and reading time).
+// Render figures in place at build time, without moving prose after first paint.
+const figures = { kit: BuildLab, swap: VoiceSwap, stress: StressLab, sound: SoundLab, pixels: PixelLab, context: ContextLab };
+const parts = (await Astro.slots.render('default')).split(/<div data-experiment="(\w+)"><\/div>/);
+if (parts.length !== 1 + 2 * Object.keys(figures).length) throw new Error('Missing experiment marker in entry 074');
+---
+{parts.map((part, index) => {
+  if (index % 2 === 0) return <Fragment set:html={part} />;
+  const Figure = figures[part as keyof typeof figures];
+  return <Figure />;
+})}
+<script>
+  // One audition at a time, including across figures. The shared journal uses
+  // client-side navigation, so don't retain a list of players from the last page.
+  document.addEventListener('play', (event) => {
+    const current = event.target;
+    if (!(current instanceof HTMLAudioElement) || !current.closest('[data-entry="entry-074"]')) return;
+    for (const other of document.querySelectorAll<HTMLAudioElement>('[data-entry="entry-074"] audio')) {
+      if (current !== other && !other.paused) other.pause();
+    }
+  }, true);
+</script>
+<style is:global>
+  @media (max-width: 365px) {
+    [data-entry="entry-074"] .ap-ui { gap: .5rem; }
+    [data-entry="entry-074"] .ap-ui [data-label] { white-space: normal; }
+    [data-entry="entry-074"] .ap-ui [data-label] + span { white-space: nowrap; }
+    [data-entry="entry-074"] .ap-ui .min-w-0 > div:first-child { flex-wrap: wrap; gap: .2rem; }
+  }
+  [data-entry="entry-074"] .experiment {
+    margin-block: 2rem;
+    padding-block: 1.3rem;
+    border-block: 1px solid rgb(var(--line) / .2);
+    font: 1rem/1.55 'Geist Variable', sans-serif;
+  }
+  .experiment button {
+    min-height: 44px;
+    padding: .4rem .75rem;
+    border: 1px solid rgb(var(--line) / .35);
+    font-weight: 500;
+  }
+  .experiment button:is(:hover,[aria-pressed="true"]) {
+    color: rgb(var(--accent));
+    border-color: currentColor;
+    background: rgb(var(--accent) / .07);
+  }
+  .experiment button[aria-pressed="true"] { box-shadow: inset 0 -2px currentColor; }
+  .experiment .row { display: flex; flex-wrap: wrap; gap: .5rem; align-items: center; }
+  .experiment .label { display: block; margin-bottom: 1rem; }
+  .experiment output { display: block; margin-top: 1rem; }
+  .experiment [hidden] { display: none; }
+</style>

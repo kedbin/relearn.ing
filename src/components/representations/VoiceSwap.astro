@@ -1,0 +1,68 @@
+---
+import traces from './peaks.json';
+const lines = ['The wheels are windows now. I built an aeroplane.', 'I didn’t say she stole the keys.'];
+const recordings = ['jane-plane','oliver-plane','full','oliver-keys'] as const;
+---
+<voice-swap class="experiment block">
+  <div class="label">Four recordings · two AI voices × two scripts</div>
+  {lines.map((line, i) => <div class="script">
+    <div class="quote">“{line}”</div>
+    <div class="grid grid-cols-2 gap-3">
+      {['Jane', 'Oliver'].map((speaker, j) => {
+        const name = recordings[i*2+j];
+        const { peaks, seconds } = traces[name];
+        return <button type="button" data-name={name} data-description={speaker + ': ' + line} aria-label={'Play ' + speaker + ': ' + line}>
+          <span class="playline"><span>{speaker}</span><span class="num">{seconds.toFixed(2)} s</span></span>
+          <svg viewBox="0 0 330 64" aria-hidden="true">
+            <path d={peaks.map((peak, x) => `M${x*3+1} ${32-peak}v${2*peak+1}`).join('')} fill="none" stroke="currentColor" stroke-width="2" />
+          </svg>
+        </button>;
+      })}
+    </div>
+  </div>)}
+  <audio preload="none"></audio>
+  <output aria-live="polite">Across: keep the words. Down: keep the voice.</output>
+  <div class="note">Jane and Oliver are Mistral Voxtral stock voices. Only the narration at the top uses a clone of my voice. Each outline shows that clip’s peaks, scaled to fit.</div>
+</voice-swap>
+<style>
+  .script + .script { margin-top: 1.4rem; }
+  .quote { font: 1.3rem/1.35 'Newsreader Variable', serif; margin-bottom: .6rem; }
+  .playline { display: flex; justify-content: space-between; align-items: center; column-gap: .3rem; flex-wrap: wrap; }
+  .playline span:first-child::before { content: '▶'; font-size: .75em; margin-right: .45em; }
+  [data-playing] .playline span:first-child::before { content: '■'; }
+  .num { font-size: .75rem; color: rgb(var(--muted)); }
+  .experiment button[data-playing] { color: rgb(var(--accent)); border-color: currentColor; }
+  svg { width: 100%; margin-block: .5rem; }
+  .note { font-size: .88rem; color: rgb(var(--muted)); margin-top: .6rem; }
+</style>
+<script>
+  customElements.define('voice-swap', class extends HTMLElement {
+    disconnectedCallback() { this.querySelector('audio')?.pause(); }
+    connectedCallback() {
+      const audio = this.querySelector('audio')!;
+      const output = this.querySelector('output')!;
+      const buttons = this.querySelectorAll('button');
+      const reset = () => {
+        for (const button of buttons) {
+          button.removeAttribute('data-playing');
+          button.setAttribute('aria-label', 'Play ' + button.dataset.description);
+        }
+      };
+      audio.onended = reset;
+      audio.onpause = () => { if (audio.paused) reset(); };
+      for (const button of buttons) button.onclick = async () => {
+        const stop = button.hasAttribute('data-playing');
+        audio.pause(); reset();
+        if (stop) { output.textContent = 'Playback stopped.'; return; }
+        audio.src = '/representations/' + button.dataset.name + '.wav';
+        button.toggleAttribute('data-playing', true);
+        button.setAttribute('aria-label', 'Stop ' + button.dataset.description);
+        output.textContent = button.dataset.description!;
+        try { await audio.play(); } catch (error) {
+          if ((error as Error).name === 'AbortError') return;
+          reset(); output.textContent = 'Audio unavailable. The scripts and waveforms are still shown.';
+        }
+      };
+    }
+  });
+</script>

@@ -1,0 +1,95 @@
+---
+// A warded key drawn directly on a 192 × 96 sampling grid. Even-odd cuts the bow.
+const key = `M 63 41 C 60 28 50 21 37 21 C 22 21 10 33 10 48 S 22 75 37 75 C 50 75 60 67 63 55
+  H 68 V 59 H 74 V 55 H 79 V 57 H 83 V 54 H 136 V 75 H 145 V 66 H 152 V 71 H 159 V 60 H 164 V 75 H 176 V 54
+  H 181 Q 186 48 181 42 H 83 V 39 H 79 V 41 H 74 V 37 H 68 V 41 Z
+  M 47 40 C 48 27 26 27 27 40 C 14 39 14 57 27 56 C 26 69 48 69 47 56 C 60 57 60 39 47 40 Z
+  M 86 45 H 178 V 47 H 86 Z`;
+---
+<key-raster class="experiment block" data-shape={key}>
+  <div class="label">What survives a tracing?</div>
+  <div class="pair">
+    {['Pixels', 'Edges'].map((label, i) => (
+      <div>
+        <div class="caption"><span>{label}</span><span class="num"></span></div>
+        <svg aria-hidden="true" viewBox="0 0 192 96" shape-rendering="crispEdges">
+          <path d={i ? '' : key} fill-rule="evenodd" />
+        </svg>
+      </div>
+    ))}
+  </div>
+  <div class="resolution">
+    <label for="key-detail">Pixels across</label>
+    <input id="key-detail" type="range" min="0" max="4" value="4" step="1" />
+    <span class="num" data-size>192</span>
+  </div>
+  <button type="button" aria-pressed="false">Reverse light and dark</button>
+  <output aria-live="polite">On a two-tone grid, every border stays put when you swap the two tones.</output>
+  <details>
+    <summary>How the tracing works</summary>
+    Each square samples the drawing at its centre: paper is 0, ink is 1. Mark a square if it differs from its left or upper neighbour, ignoring missing neighbours. Swapping 0 and 1 changes every sample but never changes which pairs differ.
+  </details>
+</key-raster>
+<style>
+  .pair { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; }
+  .caption { display: flex; justify-content: space-between; font-size: .875rem; margin-bottom: .4rem; }
+  .num { color: rgb(var(--muted)); }
+  svg { background: rgb(var(--bg)); outline: 1px solid rgb(var(--line) / .2); outline-offset: -1px; width: 100%; fill: rgb(var(--text)); }
+  .pair > div + div svg { fill: rgb(var(--accent)); }
+  .resolution { margin-block: 1rem; display: grid; gap: .85rem; align-items: center; grid-template-columns: auto 1fr 3ch; }
+  input { accent-color: rgb(var(--accent)); width: 100%; min-width: 0; height: 44px; cursor: pointer; direction: ltr; }
+  details { margin-top: 1rem; color: rgb(var(--muted)); font-size: .9rem; }
+  summary { cursor: pointer; padding-block: .5rem; color: rgb(var(--accent)); }
+  @media (max-width: 520px) {
+    .pair { grid-template-columns: 1fr; gap: .6rem; }
+    .pair > div { max-width: 20rem; margin-inline: auto; width: 100%; }
+  }
+</style>
+<script>
+  customElements.define('key-raster', class extends HTMLElement {
+    connectedCallback() {
+      const ctx = document.createElement('canvas').getContext('2d')!;
+      const shape = new Path2D(this.dataset.shape!);
+      const range = this.querySelector('input')!;
+      const reverse = this.querySelector('button')!;
+      const views = this.querySelectorAll('svg');
+      const labels = this.querySelectorAll('.caption .num');
+      const draw = () => {
+        const width = 12 * 2 ** range.valueAsNumber;
+        const height = width / 2, step = 192 / width;
+        const reversed = reverse.getAttribute('aria-pressed') === 'true';
+        const pixels = Array.from({length: width * height}, (_, i) =>
+          ctx.isPointInPath(shape, (i % width + .5) * step, (Math.floor(i / width) + .5) * step, 'evenodd')
+        );
+        const edges = (data: boolean[]) => data.map((v, i) =>
+          (i % width !== 0 && data[i-1] !== v) || (i >= width && data[i-width] !== v));
+        const source = reversed ? pixels.map(v => !v) : pixels;
+        const trace = edges(source), baseline = edges(pixels);
+        const changed = trace.filter((v, i) => v !== baseline[i]).length;
+        [source, trace].forEach((data, n) => {
+          const path: string[] = [];
+          // Encode horizontal runs instead of creating thousands of SVG nodes.
+          for (let i = 0; i < data.length; i++) {
+            if (!data[i]) continue;
+            const start = i;
+            while ((i + 1) % width && data[i + 1]) i++;
+            path.push('M' + start % width + ' ' + Math.floor(i / width) + 'h' + (1+i-start) + 'v1H' + start % width + 'Z');
+          }
+          views[n].setAttribute('viewBox', '0 0 ' + width + ' ' + height);
+          views[n].querySelector('path')!.setAttribute('d', path.join(''));
+        });
+        labels[0].textContent = width + ' × ' + height;
+        labels[1].textContent = trace.filter(Boolean).length + ' marks';
+        this.querySelector('[data-size]')!.textContent = String(width);
+        range.setAttribute('aria-valuetext', width + ' pixels across');
+        this.querySelector('output')!.textContent = (reversed
+          ? 'All ' + source.length.toLocaleString('en') + ' pixels reversed. ' + changed + ' edge marks changed. Which side was dark? The tracing can’t tell you.'
+          : width >= 96 ? 'A key with a pierced bow, a fine groove and uneven teeth. Lower the resolution until the groove disappears.'
+          : 'At this scale, look for a lost groove or joined teeth. Reverse the tones and watch the tracing.');
+      };
+      range.oninput = draw;
+      reverse.onclick = () => { reverse.setAttribute('aria-pressed', String(reverse.getAttribute('aria-pressed') !== 'true')); draw(); };
+      draw();
+    }
+  });
+</script>

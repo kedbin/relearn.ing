@@ -1,0 +1,66 @@
+---
+const examples = ['piano keys stuck', 'piano keys stuck', 'piano keys jingled', 'house keys jingled', 'house keys jingled', 'house keys jingled'];
+---
+<key-context class="experiment block">
+  <div class="label">A tiny predictor · six observations</div>
+  <div class="row" role="group" aria-label="Choose a phrase">
+    <button type="button" aria-pressed="true">piano keys</button>
+    <button type="button" aria-pressed="false">house keys</button>
+  </div>
+  <label class="row"><input type="checkbox" checked /> Keep the word before “keys”</label>
+  <div class="observations" aria-label="Training examples">
+    {examples.map(example => <div>{example}</div>)}
+  </div>
+  <div class="text-sm text-muted">Only rows marked ✓ count. Repeats count too.</div>
+  <div class="chart" aria-hidden="true">
+    {['stuck', 'jingled'].map(word => <div><span>{word}</span><i></i><b></b></div>)}
+  </div>
+  <output aria-live="polite"></output>
+  <noscript>After “piano keys”, stuck wins 2 to 1. After just “keys”, jingled wins 4 to 2.</noscript>
+</key-context>
+<style>
+  label { cursor: pointer; min-height: 48px; margin-top: .4rem; }
+  input { width: 1.15rem; height: 1.15rem; accent-color: rgb(var(--accent)); }
+  .observations { margin: 1rem 0 .5rem; display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 14rem), 1fr)); gap: .35rem; color: rgb(var(--muted)); }
+  .observations div::before { display: inline-block; width: 1.45rem; content: '–'; }
+  .observations [data-match] { color: rgb(var(--accent)); font-weight: 500; }
+  .observations [data-match]::before { content: '✓'; }
+  .chart { margin-top: 1.5rem; }
+  .chart div { display: grid; align-items: center; grid-template-columns: 4rem 1fr 3rem; gap: .6rem; }
+  .chart i { height: .75rem; background: rgb(var(--surface-2)); }
+  .chart i::before { content: ''; display: block; width: var(--amount); height: 100%; background: rgb(var(--accent)); }
+  .chart b { text-align: right; font-variant-numeric: tabular-nums; }
+</style>
+<script>
+  customElements.define('key-context', class extends HTMLElement {
+    connectedCallback() {
+      const choices = this.querySelectorAll('button');
+      const keep = this.querySelector('input')!;
+      const rows = this.querySelectorAll('.observations div');
+      const update = () => {
+        const phrase = this.querySelector('button[aria-pressed=true]')!.textContent!;
+        const context = keep.checked ? phrase : 'keys';
+        const counts = [0, 0];
+        for (const row of rows) {
+          const words = row.textContent!.split(' ');
+          const last = words.pop();
+          const match = words.slice(keep.checked ? -2 : -1).join(' ') === context;
+          row.toggleAttribute('data-match', match);
+          if (match) counts[last === 'stuck' ? 0 : 1]++;
+        }
+        this.querySelectorAll<HTMLElement>('.chart i').forEach((bar, index) => {
+          const share = counts[index] / (counts[0] + counts[1]);
+          bar.style.setProperty('--amount', share * 100 + '%');
+          bar.nextElementSibling!.textContent = Math.round(share * 100) + '%';
+        });
+        this.querySelector('output')!.textContent = 'After “' + context + '” the count vector is [' + counts.join(', ') + '] — ' + counts[0] + ' for “stuck”, ' + counts[1] + ' for “jingled”.';
+      };
+      for (const button of choices) button.onclick = () => {
+        for (const other of choices) other.setAttribute('aria-pressed', String(button === other));
+        update();
+      };
+      keep.onchange = update;
+      update();
+    }
+  });
+</script>

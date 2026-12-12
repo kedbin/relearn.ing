@@ -1,0 +1,72 @@
+---
+// Positions are piece centres in a 20 × 11 drafting grid. The very same SVG
+// nodes (including the two ring pieces) travel between all four arrangements.
+const pieces = [
+  // shape, car, parts tray, plane, house [x,y,rotation]
+  ['beam', [10,2.5,0], [3,2,0], [4,5,0], [8.29,2.85,-32]],
+  ['beam', [4,5.5,0], [3,4,0], [9.65,3.25,43], [11.71,2.85,32]],
+  ['beam', [16,5.5,0], [3,6,0], [9.65,7.75,-43], [8,8.5,0]],
+  ['beam', [10,7.5,0], [3,8,0], [5,6,0], [12,8.5,0]],
+  ['panel', [8,6,0], [8,3,0], [9,5.5,0], [8,6,90]],
+  ['panel', [12,6,0], [8,7,0], [13,5.5,0], [12,6,90]],
+  ['pane', [9,4,0], [12,3,0], [6,5.5,0], [10,5,0]],
+  ['pane', [11,4,0], [12,7,0], [16,5.5,0], [10,7,0]],
+  ['slope', [7,4,0], [15,3,0], [3,3.5,90], [8.98,3,0]],
+  ['slope', [13,4,90], [15,7,90], [18,5.5,90], [11.02,3,90]],
+  ['ring', [5,7,0], [18,3,0], [9,5.5,0], [8,5.25,0]],
+  ['ring', [15,7,0], [18,7,0], [13,5.5,0], [12,5.25,0]],
+] as const;
+const captions = ['The two round pieces carry the car.', 'Four beams, two panels, two squares, two slopes, two rings. Pick a new job for the rings.', 'The wheels became cabin windows. Two beams swung out to make wings.', 'The rings let light into the house. The windscreen became a glass door.'];
+const transforms = pieces.map(([, ...states]) => states.map(([x,y,a]) => `translate(${x*32}px, ${y*32}px) rotate(${a}deg)`));
+---
+<brick-bench class="experiment block" data-poses={JSON.stringify(transforms)}>
+  <div class="bench-head"><span class="label">One kit · twelve pieces</span><span aria-hidden="true">01 / 04</span></div>
+  <svg viewBox="0 0 640 320" aria-hidden="true">
+    <defs>
+      <pattern id="pin-grid" width="32" height="32" patternUnits="userSpaceOnUse"><circle cx="16" cy="16" r="1.35" fill="rgb(var(--line) / .2)"/></pattern>
+      <pattern id="pane-lines" width="7" height="7" patternUnits="userSpaceOnUse" patternTransform="rotate(38)"><path d="M0 0V7" stroke="rgb(var(--accent))" stroke-width="2.4" /></pattern>
+    </defs>
+    <path d="M0 0H640V320H0Z" fill="url(#pin-grid)" />
+    {pieces.map(([shape], i) => (
+      <g class:list={['piece',shape]} style={{transform:transforms[i][0]}}>
+        {shape === 'ring' ? <>
+          <circle r="31" fill="rgb(var(--text))"/><circle r="20" fill="rgb(var(--bg))"/>
+          <circle r="14" fill="none" stroke="rgb(var(--text))" stroke-width="1.5"/>
+          <circle cx="-18" cy="-18" r="2.5" fill="rgb(var(--bg))"/>
+        </> : shape === 'slope' ? <path d="M-31 31L31 -31V31Z" fill="rgb(var(--accent))"/> : shape === 'pane' ? <>
+          <rect x="-31" y="-31" width="62" height="62" fill="rgb(var(--bg))"/>
+          <rect x="-29" y="-29" width="58" height="58" fill="url(#pane-lines)" stroke="rgb(var(--accent))" stroke-width="4"/>
+        </> : <>
+          <rect x="-63" y={shape === 'panel' ? -31 : -15} width="126" height={shape === 'panel' ? 62 : 30} rx="3" fill="rgb(var(--accent))" />
+          {(shape === 'panel' ? [-16,16] : [0]).map(y => [-48,-16,16,48].map(x => <circle cx={x} cy={y} r="8" fill="none" stroke="rgb(var(--bg) / .55)" stroke-width="1.6"/>))}
+        </>}
+      </g>
+    ))}
+  </svg>
+  <div class="row" role="group" aria-label="Rearrange the same pieces">
+    {['Car','Take apart','Plane','House'].map((name, i) => <button type="button" aria-pressed={i===0} data-caption={captions[i]}>{name}</button>)}
+  </div>
+  <output aria-live="polite">{captions[0]}</output>
+</brick-bench>
+<style>
+  .bench-head { display: flex; justify-content: space-between; color: rgb(var(--muted)); font: .75rem/1.4 'Geist Mono Variable', monospace; }
+  svg { width: 100%; display: block; margin-bottom: 1.1rem; background: rgb(var(--surface) / .44); }
+  button { flex-grow: 1; }
+  @media (max-width: 400px) { .row button { flex: 1 1 40%; } }
+  @media (prefers-reduced-motion: no-preference) { .piece { transition: transform .62s cubic-bezier(.4,0,.16,1); } }
+</style>
+<script>
+  customElements.define('brick-bench', class extends HTMLElement {
+    connectedCallback() {
+      const poses: string[][] = JSON.parse(this.dataset.poses!);
+      const pieces = this.querySelectorAll<SVGGElement>('.piece');
+      const buttons = this.querySelectorAll('button');
+      buttons.forEach((button, index) => button.onclick = () => {
+        for (const b of buttons) b.setAttribute('aria-pressed', String(button === b));
+        pieces.forEach((piece, i) => piece.style.transform = poses[i][index]);
+        this.querySelector('.bench-head span:last-child')!.textContent = '0' + (index+1) + ' / 04';
+        this.querySelector('output')!.textContent = button.dataset.caption!;
+      });
+    }
+  });
+</script>

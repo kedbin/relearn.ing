@@ -1,0 +1,60 @@
+---
+const readings = [
+  ['I', 'Somebody else might have said it.'],
+  ['say', 'Maybe I only hinted at it.'],
+  ['she', 'I suspect somebody else.'],
+  ['stole', 'She might have borrowed them.'],
+  ['keys', 'It was the wallet I meant.'],
+];
+---
+<stress-lab class="experiment block">
+  <div class="label">Read aloud · choose the stressed word</div>
+  <div class="sentence" aria-hidden="true">
+    {['I','didn’t','say','she','stole','the','keys.'].map(word => <span>{word}</span>)}
+  </div>
+  <div class="row" role="group" aria-label="Word to emphasize">
+    {readings.map(([word, hint], index) => (
+      <button type="button" data-hint={hint} aria-pressed={index === 0}>{word}</button>
+    ))}
+  </div>
+  <output aria-live="polite">Emphasis on “I”. One possible implication: {readings[0][1]}</output>
+  <div class="takes">
+    <div class="label">Two AI readings · Mistral Voxtral preset Jane, not my voice</div>
+    {['plain','expressive'].map((take, index) => (
+      <div class="take">
+        <span>{index ? 'Pace + emotion cues' : 'Plain text'}</span>
+        <audio controls preload="metadata" aria-label={index ? 'Reading with pace and emotion cues' : 'Plain reading'} src={`/representations/preset-${take}.mp3`}></audio>
+      </div>
+    ))}
+    <details><summary>Script for all readings</summary>
+      I didn’t say she stole the keys. Put the weight on I, and somebody else might have said it. Put it on keys, and now I want to know what went missing. A transcript can get every word right and still lose the point.
+    </details>
+  </div>
+  <noscript>Try stressing “stole” instead. Maybe she borrowed them.</noscript>
+</stress-lab>
+<style>
+  .takes { margin-top: 1.6rem; border-top: 1px solid rgb(var(--line) / .15); padding-top: 1.25rem; }
+  .take { display: flex; align-items: center; gap: .5rem; flex-wrap: wrap; margin-block: .8rem; font-size: .9375rem; }
+  .take span { flex: 0 0 10rem; }
+  audio { width: 100%; flex: 1 1 15rem; min-width: 0; height: 44px; }
+  details { color: rgb(var(--muted)); font-size: .9375rem; }
+  summary { color: rgb(var(--accent)); padding-block: .6rem; cursor: pointer; }
+  .sentence { display: flex; flex-wrap: wrap; column-gap: .24em; font: 400 clamp(2rem, 5vw, 2.8rem)/1.22 'Instrument Serif', serif; margin: 1.25rem 0 1.7rem; }
+  .sentence span[data-mark] { color: rgb(var(--accent)); text-decoration: underline; text-underline-offset: .14em; font-style: italic; }
+</style>
+<script>
+  customElements.define('stress-lab', class extends HTMLElement {
+    connectedCallback() {
+      const buttons = this.querySelectorAll('button');
+      const words = this.querySelectorAll('.sentence span');
+      const choose = (button: HTMLButtonElement) => {
+        const word = button.textContent!.trim();
+        for (const b of buttons) b.setAttribute('aria-pressed', String(b === button));
+        for (const w of words) w.toggleAttribute('data-mark', w.textContent!.replace('.', '') === word);
+        this.querySelector('output')!.textContent = 'Emphasis on “' + word + '”. One possible implication: ' + button.dataset.hint;
+      };
+      for (const b of buttons) b.onclick = () => choose(b);
+      choose(buttons[0]);
+    }
+  });
+</script>
