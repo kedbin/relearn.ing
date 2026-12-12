@@ -1,0 +1,107 @@
+---
+import './score.css';
+const parts = (await Astro.slots.render('default')).split(/<div data-score="(\w+)"><\/div>/);
+if (parts.filter((_,i)=>i%2).join() !== 'roll,brief,recall,trial') throw Error('Check entry 075 figures');
+const notes = [0,0,2,0,5,4];
+const keys = ['F','F♯','G','G♯','A','B♭','B','C'];
+const labels = ['I want to be someone who…','I’ll recognize it when…','Even then, I won’t…','My cue to begin','Time available'];
+const samples = ['makes music with other people','I can join in by ear','wake the baby','after I clear the dishes','10 minutes'];
+---
+<Fragment set:html={parts[0]} />
+<player-roll class="score">
+  <div class="legend">01 / The player piano <span>6 notes</span></div>
+  <div class="machine">
+    <svg viewBox="0 0 600 260" role="img" aria-label="A piano roll. Hollow rings show the singer’s melody. Solid dots show your part.">
+      <defs>
+        <linearGradient id="spool"><stop stop-color="rgb(var(--scrim))"/><stop offset=".34" stop-color="rgb(var(--metal))"/><stop offset=".52" stop-color="rgb(var(--chassis))"/><stop offset="1" stop-color="rgb(var(--scrim))"/></linearGradient>
+        <pattern id="ticks" width="15" height="14" patternUnits="userSpaceOnUse">
+          <rect x="4" width="6" height="9" rx="2" fill="rgb(var(--scrim))"/>
+        </pattern>
+      </defs>
+      <rect x="37" y="14" width="526" height="232" fill="rgb(var(--bg))"/>
+      {[15,235].map(y=><rect x="40" y={y} width="520" height="11" fill="url(#ticks)"/>)}
+      {keys.map((k,i)=><g transform={`translate(0 ${214-i*24})`}>
+        <path d="M85 0H524" stroke="currentColor" opacity=".17"/>
+        <text x="59" y="6" font-size="17" fill="currentColor">{k}</text>
+      </g>)}
+      {[32,568].map(x=><g transform={`translate(${x} 0)`}>
+        <rect x="-13" y="3" width="26" height="254" rx="5" fill="url(#spool)"/>
+        {[11,249].map(y=><rect x="-19" y={y-5} width="38" height="10" rx="3" fill="rgb(var(--metal))"/>)}
+      </g>)}
+      {notes.map((v,i)=><g class="pin" transform={`translate(${116+73*i} ${214-v*24})`}>
+        <circle r="14" fill="none" stroke="rgb(var(--eng))" stroke-width="4"/>
+        <circle class="peg" r="10" cy="-48" fill="rgb(var(--accent))"/>
+      </g>)}
+      <path data-needle d="M0 27V233" stroke="rgb(var(--accent))" stroke-width="3" opacity="0"/>
+    </svg>
+    <div class="keys">
+      {keys.map((k,i)=><button class:list={{sharp:k.length>1}} type="button" aria-label={`Play ${k}`} data-key={i}>{k}</button>)}
+    </div>
+  </div>
+  <div class="voices"><span>○ Singer · F</span><span data-part>● You · G</span></div>
+  <div class="controls">
+    <button class="ink" data-play>▶ Hear both</button>
+    <button data-solo>Singer alone</button>
+    <button data-match aria-pressed="false">Follow singer ↓</button>
+  </div>
+  <div class="explain" aria-live="polite" data-caption>G · G · A · G · C · B — your part is a whole tone too high. Try the keys, or shift the roll.</div>
+</player-roll>
+<Fragment set:html={parts[2]} />
+<coach-sheet class="score ph-no-capture">
+  <div class="legend">02 / The brief <button data-clear>Clear example</button></div>
+  <div class="sheet">
+    <div class="headline">On my terms.</div>
+    {labels.map((label,i)=><label>{label}<input autocomplete="off" maxlength="200" value={samples[i]} /></label>)}
+    <fieldset>
+      <legend>When the plan doesn’t fit…</legend>
+      <div class="controls">
+        <button aria-pressed="true">Ask me first</button><button aria-pressed="false">Offer less</button><button aria-pressed="false">Call it a day</button>
+      </div>
+    </fieldset>
+  </div>
+  <div class="stub">
+    <div class="legend">Coach instructions <span>Yours to edit</span></div>
+    <textarea rows="9" spellcheck="false" aria-label="Coach instructions to copy"></textarea>
+    <div class="controls"><button data-copy class="ink">Copy instructions</button><button data-update>Rebuild from fields</button></div>
+    <div role="status" class="explain">No AI runs here. Edit the example, then paste it into a new chat. Leave out private details.</div>
+  </div>
+</coach-sheet>
+<Fragment set:html={parts[4]} />
+<ear-check class="score">
+  <div class="legend">03 / No score <span>Start on F</span></div>
+  <div class="headline">Your turn.</div>
+  <div class="explain">Play the first six notes from memory. Start on the far left. You can also type the numbers 1 to 8, counting every key from F to C.</div>
+  <div class="trace" aria-hidden="true">{notes.map(()=><span>·</span>)}</div>
+  <div class="machine">
+    <div class="keys">
+      {keys.map((k,i)=><button class:list={{sharp:k.length>1}} type="button" aria-label={`Play ${k}, key ${i+1}`} data-key={i}>{k}</button>)}
+    </div>
+  </div>
+  <div class="controls">
+    <button data-back>Undo note</button><button data-restart>Start over</button><button data-answer>Hear answer</button>
+  </div>
+  <div role="status" class="explain">No hints unless you ask. Focus a key to use numbers.</div>
+</ear-check>
+<Fragment set:html={parts[6]} />
+<trial-log class="score ph-no-capture">
+  <div class="legend">04 / Paper vs. coach <span data-count>0 of 6</span></div>
+  <div class="headline">Did it feel easier?</div>
+  <div class="explain">A coin flip sets the order for each pair. Choose an evening, then rate how hard it was to start: 1 for effortless, 5 for a struggle.</div>
+  <div class="days">{Array.from({length:6},(_,i)=><button aria-pressed={i===0?'true':'false'}><span>0{i+1}</span><b></b><i></i></button>)}</div>
+  <form>
+    <div class="duo">
+      <label>Starting effort<select required><option value="">1 – 5</option>{[1,2,3,4,5].map(n=><option>{n}</option>)}</select></label>
+      <label>Total minutes<input type="number" required min="0" max="1440" placeholder="Incl. planning" /></label>
+    </div>
+    <label>What can you do unaided?<input required maxlength="250" placeholder="Even “nothing yet” counts." /></label>
+    <label><input type="checkbox" /> I’d do this again</label>
+    <div class="controls"><button class="ink">Log evening</button><button type="button" data-save>Download log</button></div>
+  </form>
+  <div class="explain" role="status"></div>
+  <label class="seventh">07 / No plan. What happened when you changed one thing?<input placeholder="The singer started on…" maxlength="250" /></label>
+  <div class="explain" data-store></div><button data-reset>Erase this log</button>
+</trial-log>
+<Fragment set:html={parts[8]} />
+<script>
+  import './instruments';
+</script>
