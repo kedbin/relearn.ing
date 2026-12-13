@@ -6,6 +6,9 @@ import { getProjects, formatDate, readingTime } from '../../lib/content';
 import { splitTitle, demoLabel } from '../../components/projects/projectMeta';
 import KindleStudio from '../../components/article/kindle/KindleStudio.astro';
 import KindleFraming from '../../components/article/kindle/KindleFraming.astro';
+import Opening from '../../components/projects/nofrills/Opening.astro';
+import GroceryCase from '../../components/projects/nofrills/GroceryCase.astro';
+import Narration from '../../components/projects/nofrills/Narration.astro';
 import RouteBoard from '../../components/article/two-sites/RouteBoard.astro';
 
 export async function getStaticPaths() {
@@ -22,6 +25,7 @@ const { name, subtitle } = splitTitle(project.data.title);
 const { date, description, techStack, repoUrl, demoUrl, audioUrl } = project.data;
 const ext = { target: '_blank', rel: 'noopener noreferrer' };
 /** Project-scoped figures; the Three.js module only loads from this page. */
+const groceries = project.id === 'no-frills';
 const isKindle = project.id === 'kindle-explainer';
 const isTwoSites = project.id === 'two-sites-rebuilt';
 ---
@@ -38,6 +42,7 @@ const isTwoSites = project.id === 'two-sites-rebuilt';
       <h1 class="h-display mt-8 text-5xl md:text-7xl" transition:name={`project-${project.id}`}>{name}</h1>
       {subtitle && <p class="h-title mt-3 text-xl text-text/80 md:text-2xl">{subtitle}</p>}
       <p class="dek mt-6 text-lg leading-relaxed md:text-xl">{description}</p>
+      {groceries && <Opening />}
 
       <dl class="mt-10 grid grid-cols-2 gap-x-6 gap-y-5 border-y py-5 text-sm sm:grid-cols-[auto_auto_1fr_auto]">
         <div>
@@ -55,6 +60,7 @@ const isTwoSites = project.id === 'two-sites-rebuilt';
         <div class="col-span-2 sm:col-span-1">
           <dt class="label !text-faint">Links</dt>
           <dd class="mt-0.5 flex gap-4">
+            {groceries && <a href="#meal-plan" class="link inline-flex min-h-8 items-center">Try it ↓</a>}
             {repoUrl && <a href={repoUrl} {...ext} class="link inline-flex min-h-8 items-center">Repo ↗</a>}
             {demoUrl && <a href={demoUrl} {...ext} class="link inline-flex min-h-8 items-center whitespace-nowrap">{demoLabel(demoUrl)} ↗</a>}
           </dd>
@@ -63,7 +69,8 @@ const isTwoSites = project.id === 'two-sites-rebuilt';
 
       {audioUrl && (
         <div class="mt-8">
-          <AudioPlayer src={audioUrl} title="Listen to the write-up" />
+          <AudioPlayer src={audioUrl} title={groceries ? 'Listen' : 'Listen to the write-up'} />
+          {groceries && <Narration />}
         </div>
       )}
     </header>
@@ -73,7 +80,7 @@ const isTwoSites = project.id === 'two-sites-rebuilt';
 
     <div class="wrap-narrow mt-12 md:mt-14">
       <div class="prose-lab">
-        <Content />
+        {groceries ? <GroceryCase><Content /></GroceryCase> : <Content />}
       </div>
       {isKindle && <KindleFraming />}
     </div>

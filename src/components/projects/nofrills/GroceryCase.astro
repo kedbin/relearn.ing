@@ -1,0 +1,100 @@
+---
+import './market.css';
+const parts = (await Astro.slots.render('default')).split(/<div data-nf="(\w+)"><\/div>/);
+if(parts.filter((_,i)=>i%2).join() !== 'plan,search,context,review,builder') throw Error('Check grocery figures');
+const shops = ['Mill · 101', 'Park · 202'];
+---
+<Fragment set:html={parts[0]} />
+<section class="market" id="meal-plan" aria-label="Meal and package calculator">
+  <div class="keyline">01 / The meal plan <span>Try it</span></div>
+  <div class="meal">
+    <svg viewBox="0 0 220 200" aria-hidden="true" stroke="currentColor" fill="none" stroke-width="2.6">
+      <defs>
+        <g id="prawn"><path d="M-15 10Q-25-18 1-18C25-18 26 10 6 16L8 24L-5 18L-2 7C13 6 10-9 1-7Q-6-6-7 5Z" fill="rgb(var(--bg))"/>
+          <path d="M-11-15L-6-5M-1-18V-7M10-16L5-6M18-6L9-2M17 5L7 4"/></g>
+      </defs>
+      <circle cx="100" cy="100" r="93" fill="rgb(var(--bg))"/><circle cx="100" cy="100" r="79" stroke-dasharray="2 5"/>
+      {Array.from({length:12},(_,i)=><ellipse cx="100" cy="102" rx={62-i*1.7} ry={31+i*1.5} transform={`rotate(${i*23} 100 100)`} opacity=".66"/>)}
+      <use href="#prawn" transform="translate(72,64) rotate(-33)"/><use href="#prawn" transform="translate(130,88) rotate(38)"/><use href="#prawn" transform="translate(90,137) rotate(102)"/>
+      <path d="M146 67L211 10M153 74L218 17M146 67L153 74M119 91L154 61M124 96L159 66M129 101L164 71" stroke-width="4"/>
+    </svg>
+    <div><div class="display">Garlic shrimp<br/>spaghetti</div><div class="sub">4 portions · 2 for lunch</div></div>
+  </div>
+  <label>Plan<select data-plan><option>Just this dinner</option><option selected>Week · two more meals</option></select></label>
+  <label>Dry spaghetti at home<select data-pantry>{[0,400,800].map(n=><option value={n}>{n} g</option>)}</select></label>
+  <div class="calc" role="status" data-calc></div>
+  <div class="sub">The week adds steamed egg custard and tuna pasta. Follow two ingredients through the rest of the page. All shops, prices and search results below are simulated. No store is contacted.</div>
+</section>
+<Fragment set:html={parts[2]} />
+<section class="market" aria-label="Inspect a search result">
+  <div class="keyline">02 / Search <span>Simulation · CAD</span></div>
+  <label>Requested store<select data-shop>{shops.map(s=><option>{s}</option>)}</select></label>
+  <div class="query" data-query></div>
+  <div class="sub">Choose a bag. Which one matches <b>pacific-white-shrimp</b>, the 300 g pack?</div>
+  <div class="shelf">
+    {['150 g','300 g','450 g'].map((size,i)=><button data-bag aria-pressed={i===0?'true':'false'}>
+      <svg viewBox="0 0 90 100" aria-hidden="true" stroke="currentColor" fill="none" stroke-width="2">
+        <g transform={`translate(45 94) scale(${0.78+i*.1}) translate(-45 -94)`}>
+          <path d="M12 5H78L74 17Q83 58 76 83L80 94H10L14 83Q7 58 16 17Z" fill="rgb(var(--bg))"/>
+          <path d="M14 11H76M13 88H77M16 17H74M14 83H76" stroke-dasharray="3 2"/>
+          <circle cx="45" cy="50" r="24" fill="currentColor"/>
+          <use href="#prawn" transform="translate(45 49) rotate(-25) scale(.92)"/>
+        </g>
+      </svg>
+      <span>{size}</span><b></b><small></small>
+    </button>)}
+  </div>
+  <div class="pair">
+    <div><div class="tag">Tile · sample JSON</div><pre data-tile></pre></div>
+    <div><div class="tag">Saved SKU · 21636352_EA</div><div role="status" data-match></div></div>
+  </div>
+  <label class="check"><input type="checkbox" data-miss/> Remove the 300 g bag from results</label>
+</section>
+<Fragment set:html={parts[4]} />
+<section class="market" aria-label="Compare model input">
+  <div class="keyline">03 / Model input <span>Simulation</span></div>
+  <div class="display">Who reads the aisle?</div>
+  <label>Shopping list size<select data-batch><option value="1">1 search</option><option value="2">2 searches</option><option selected value="22">22 searches</option></select></label>
+  <div data-work class="calc" role="status"></div>
+  <div class="sub">Assume one navigation per search or one setup page plus a JSON read per search. Both use Firefox. No cache, no timing estimate.</div>
+  <div class="sub">Compare three ways to describe the same shrimp search. Select a row to inspect the exact text.</div>
+  <div class="meter">{['Whole JSON','Scoped page text','Filtered JSON'].map((name,i)=><button data-text aria-pressed={i===2?'true':'false'}><span>{name}</span><b></b><i></i></button>)}</div>
+  <pre data-sample tabindex="0" aria-label="Example text sent to the assistant"></pre>
+  <div role="status" data-cost></div>
+  <div class="sub">UTF-8 bytes of these sample strings, not tokens, network traffic or measured savings. Nothing is sent.</div>
+</section>
+<Fragment set:html={parts[6]} />
+<section class="market" aria-label="Review the basket">
+  <div class="keyline">04 / Handoff <span>Simulation · CAD</span></div>
+  <div class="pair">
+    <label>Store requested<select data-shop>{shops.map(s=><option>{s}</option>)}</select></label>
+    <label>Fulfillment<select data-fee><option value="0">In store · $0</option><option selected value="300">Pickup · $3</option><option value="900">Delivery · $9</option></select></label>
+  </div>
+  <label class="check"><input type="checkbox" data-member/> Apply Park’s members-only offer</label>
+  <div data-review role="status"></div>
+  <div data-compare></div>
+  <div class="sub">Two-item excerpt only. Illustrative fees before tax. A partial sum isn’t a cheaper basket.</div>
+  <details>
+    <summary>What would I still have to check?</summary>
+    {['Confirm the branch, slot and availability in the store’s own interface.','Check offer eligibility, actual weights, fees and the final bill.','Read labels and approve or decline substitutions myself.'].map(t=><label class="check"><input type="checkbox" data-human/>{t}</label>)}
+    <div data-consent role="status"></div>
+  </details>
+</section>
+<Fragment set:html={parts[8]} />
+<details class="market">
+  <summary>Builder notes · inside the private CLI</summary>
+  <div class="sub">These are commands from my local setup, not a public service. STORE_ID stands for a previously checked store number.</div>
+  <pre>nf show weekly
+nf search "shrimp" --store "$STORE_ID" --no-sponsored
+nf refresh weekly --store "$STORE_ID" --only pacific-white-shrimp,spaghetti --details
+nf deals proteins --store "$STORE_ID" --min-save 10
+nf compare --text</pre>
+  <p>The first and last commands are offline. The middle three read the first slice of results in the grocery browser. The deal threshold is a percentage. The offline fee comparison uses recorded estimates, not a live quote.</p>
+  <p><b>Site-specific.</b> I check the origin and search path. I read the current page’s build identifier and pass the search term, store ID and page as data, never as code. I take the product ID, size, pricing, sponsorship and offer conditions from the grid. A login prompt, denial, malformed grid or conflicting store stops the read.</p>
+  <p><b>Reusable.</b> A serial batch runner records partial progress. A small local catalog links list keys to SKUs. Money is integer cents; a missing price stays unknown. Smart refresh can reuse eligible observations within a store for up to 30 minutes, never past known deal expiry. The session ends after closing only the tool’s tab.</p>
+  <p>For another site I’d first check for an authorised export or documented API. I’d test a new reader against its visible prices and store labels before trusting it with a batch.</p>
+</details>
+<Fragment set:html={parts[10]} />
+<script>
+  import './market';
+</script>
