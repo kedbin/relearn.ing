@@ -1,11 +1,13 @@
 # Relearning-Content Skill Architecture
 
+> **Superseded for journal production (2026-12-15).** [AGENTS.md](../AGENTS.md) is the current source of truth. Journal narration now uses the owner's Voxtral workflow (AGENTS.md §5), not Qwen3-TTS or Chatterbox, and `publish_social` stays `false` until the owner approves. The LinkedIn video pipeline below is kept only as reference for when a video is explicitly requested.
+
 > **Version:** 4.1 (Qwen3-TTS + Quality-Gated LinkedIn Delivery)  
 > **Last Updated:** Added helper-driven orchestration, W3 quality gates, and narrated-video shell defaults
 
 ## 2026-03 Standard
 
-Treat this section as the current source of truth for relearn.ing journal production.
+Historical (see banner above): this was the March 2026 standard.
 
 1. Draft the journal entry in `relearn.ing`
 2. Create the condensed narration script with `create-script`

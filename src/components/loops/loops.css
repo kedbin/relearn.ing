@@ -1,0 +1,116 @@
+.loopfig {
+  display:block;
+  padding:clamp(15px,4vw,32px);
+  border:1px solid rgb(var(--line)/.2);
+  background:rgb(var(--surface));
+  color:rgb(var(--text));
+  margin:2.4rem 0;
+  font:15px/1.45 "Geist Variable",sans-serif;
+  border-radius:5px;
+}
+.loopfig .legend {
+  display:flex;justify-content:space-between;align-items:center;gap:8px;
+  font:12px/1.4 "Geist Mono Variable",monospace;text-transform:uppercase;letter-spacing:.06em;
+}
+.loopfig .legend span {color:rgb(var(--muted))}
+.loopfig button {
+  padding:10px 14px;min-height:44px;border:1px solid rgb(var(--line)/.2);border-radius:5px;
+  line-height:1.25;font-size:14px;font-weight:500;background:rgb(var(--bg));color:rgb(var(--text));text-align:left;
+}
+.loopfig button:hover {border-color:rgb(var(--accent))}
+.loopfig button:focus-visible,.loopfig input:focus-visible {outline:2px solid rgb(var(--accent));outline-offset:2px}
+.loopfig button:is(.ink,[aria-pressed=true]) {background:rgb(var(--accent));color:rgb(var(--bg));border-color:rgb(var(--accent))}
+.loopfig .chips {display:flex;flex-wrap:wrap;gap:6px;margin-top:18px}
+.loopfig .chips button {padding:8px 13px;min-height:40px;border-radius:99px;text-align:center}
+.loopfig .presets {display:grid;gap:6px;margin-top:14px}
+.loopfig label {display:block;font-size:14px;color:rgb(var(--muted));margin-top:16px}
+.loopfig input {
+  display:block;width:100%;border:0;border-bottom:1px solid rgb(var(--line)/.25);border-radius:0;background:transparent;
+  padding:7px 0;color:rgb(var(--accent));font:italic 19px/1.3 "Newsreader Variable",serif;min-height:44px;
+}
+.loopfig input::placeholder {color:rgb(var(--faint));opacity:.75}
+.loopfig .questions {list-style:none;margin:22px 0 0;padding:0;display:grid;gap:8px}
+.loopfig .questions li {
+  display:grid;grid-template-columns:auto 1fr auto;gap:12px;align-items:center;
+  padding:10px 12px;border-left:3px solid rgb(var(--line)/.12);background:rgb(var(--bg)/.55);transition:opacity .25s,border-color .25s;
+}
+.loopfig .questions li[data-decisive] {border-left-color:rgb(var(--accent))}
+.loopfig .questions li[data-moot] {opacity:.45}
+.loopfig .qn {font:12px "Geist Mono Variable",monospace;color:rgb(var(--muted))}
+.loopfig .yn {display:flex;gap:4px}
+.loopfig .yn button {min-width:56px;text-align:center;padding:8px 10px}
+.loopfig .verdict {margin-top:20px;padding-top:16px;border-top:1px solid rgb(var(--line)/.2)}
+.loopfig .kind {font:clamp(36px,6vw,54px)/1 "Instrument Serif",serif;letter-spacing:-.02em}
+.loopfig .verdict[data-kind-name=trap] .kind,.loopfig .verdict[data-kind-name=stalled] .kind {color:rgb(var(--accent))}
+.loopfig .verdict p {margin:10px 0 0}
+.loopfig .verdict .move {color:rgb(var(--muted))}
+.loopfig .controls {display:flex;flex-wrap:wrap;gap:7px}
+.loopfig .controls button {flex:auto;text-align:center}
+.loopfig .explain {margin:15px 0 0;color:rgb(var(--muted));font-size:14px}
+@media (max-width:540px){
+  .loopfig {margin-inline:-.6rem}
+  .loopfig .legend {font-size:11px;letter-spacing:0}
+  .loopfig .questions li {grid-template-columns:auto 1fr}
+  .loopfig .questions .yn {grid-column:1/-1}
+  .loopfig .yn button {flex:1}
+}
+@media (prefers-reduced-motion:reduce){.loopfig .questions li{transition:none}}
+
+/* ── 01 / Three loops: the slime world ── */
+.loopfig.world .stage {position:relative;margin-top:16px;aspect-ratio:16/10;border-radius:5px;overflow:hidden;background:rgb(var(--surface-2));outline-offset:3px;touch-action:manipulation;cursor:pointer}
+.loopfig .world-canvas {position:absolute;inset:0;width:100%;height:100%;display:block}
+.loopfig .tag {position:absolute;transform:translate(-50%,-100%);display:grid;justify-items:center;gap:1px;pointer-events:none;text-align:center;font-size:12px;line-height:1.2;color:rgb(var(--text));white-space:nowrap;visibility:hidden}
+.loopfig .tag b {font:11px "Geist Mono Variable",monospace;text-transform:uppercase;letter-spacing:.08em;color:rgb(var(--muted));font-weight:500}
+.loopfig[data-ui="3d"] .tag {visibility:visible}
+.loopfig .pop {position:absolute;transform:translate(-50%,-100%);font:28px/1 "Instrument Serif",serif;color:rgb(var(--life));pointer-events:none}
+.loopfig .nojs,.loopfig .flat {position:absolute;inset:0;margin:0;padding:20px;display:grid;place-items:center;text-align:center;color:rgb(var(--muted));font-size:14px}
+.loopfig .flat,.loopfig[data-ui] .nojs {display:none}
+.loopfig[data-ui="flat"] .flat {display:grid}
+.loopfig.world > .controls {margin-top:12px}
+.loopfig .jumpbtn {background:rgb(var(--eng));border-color:rgb(var(--eng));color:rgb(var(--bg));font-weight:600}
+.loopfig .jumpbtn[hidden] {display:none}
+.loopfig .hint {position:absolute;left:50%;bottom:14px;transform:translateX(-50%);padding:7px 14px;border-radius:999px;background:rgb(var(--scrim) / .72);color:rgb(var(--on-media));font:12px/1.2 "Geist Mono Variable",monospace;letter-spacing:.04em;pointer-events:none;width:max-content;max-width:calc(100% - 24px);text-align:center;text-wrap:balance}
+.loopfig:not([data-ui="3d"]) .hint {display:none}
+.loopfig .pop.go {animation:loop-pop 1s ease-out forwards}
+@keyframes loop-pop {0%{opacity:0;translate:0 8px;scale:.7}15%{opacity:1;scale:1.12}100%{opacity:0;translate:0 -34px;scale:1}}
+.loopfig.world[data-zone="craft"] .stage {cursor:pointer}
+.loopfig .warn {display:flex;gap:7px;margin-top:10px}
+.loopfig .warn button {flex:1;text-align:center}
+.loopfig .warn[hidden] {display:none}
+.loopfig .say {min-height:3em;color:rgb(var(--text))}
+.loopfig .ledger {display:grid;grid-template-columns:repeat(3,1fr);gap:1px;margin-top:14px;background:rgb(var(--line)/.14);border:1px solid rgb(var(--line)/.14);border-radius:5px;overflow:hidden}
+.loopfig .ledger > div {display:grid;align-content:start;gap:3px;padding:12px;background:rgb(var(--bg));font-size:13px;color:rgb(var(--muted));transition:background .2s}
+.loopfig .ledger > div[data-here] {background:rgb(var(--surface))}
+.loopfig .ledger .k {font:11px "Geist Mono Variable",monospace;text-transform:uppercase;letter-spacing:.04em;color:rgb(var(--text))}
+.loopfig .ledger strong {font:34px/1.05 "Instrument Serif",serif;font-weight:400;color:rgb(var(--text));font-variant-numeric:tabular-nums}
+.loopfig [data-col="factory"] strong {color:rgb(var(--work))}
+.loopfig [data-col="craft"] strong {color:rgb(var(--eng))}
+.loopfig [data-col="trap"] strong {color:rgb(var(--life))}
+.loopfig .ledger .soft {opacity:.8}
+.loopfig .meter {display:block;height:5px;margin-top:4px;border-radius:3px;background:rgb(var(--line)/.12);overflow:hidden}
+.loopfig .meter i {display:block;height:100%;width:calc(var(--fill,0) * 100%);background:rgb(var(--eng));transition:width .3s}
+.loopfig[data-stalled] [data-col="craft"] .meter i {background:rgb(var(--muted))}
+.loopfig .envrow {display:flex;flex-wrap:wrap;align-items:center;gap:8px 14px;margin-top:14px}
+.loopfig .envrow .explain {margin:0;flex:1 1 14rem;font-style:italic}
+.loopfig button:disabled {opacity:.55;cursor:not-allowed}
+.loopfig button.link {border:none;background:none;padding:0;min-height:40px;text-decoration:underline;color:rgb(var(--muted))}
+@media (max-width:540px){
+  .loopfig.world .stage {aspect-ratio:1/1}
+  .loopfig .tag {font-size:10.5px}
+  .loopfig .tag b {font-size:9.5px}
+  .loopfig .ledger {grid-template-columns:1fr}
+  .loopfig .ledger strong {font-size:28px}
+}
+@media (prefers-reduced-motion:reduce){.loopfig .meter i,.loopfig .ledger > div{transition:none}.loopfig .pop.go{animation:none;opacity:1}}
+
+/* 02: nine rules */
+.loopfig .rulelist {list-style:none;margin:16px 0 0;padding:0;display:grid;border-top:1px solid rgb(var(--line))}
+.loopfig .rulelist li {display:grid;grid-template-columns:2.4rem 1fr;gap:12px;padding:12px 0;border-bottom:1px solid rgb(var(--line))}
+.loopfig .rulelist .rn {font:500 12px/1.6 "Geist Mono Variable",monospace;color:rgb(var(--faint))}
+.loopfig .rulelist b {font-weight:600;color:rgb(var(--text))}
+.loopfig .rulelist q {font-size:13px;color:rgb(var(--muted));font-style:italic}
+.loopfig .rulelist p {margin:4px 0 0;color:rgb(var(--text));display:none}
+.loopfig.rules[data-show="life"] [data-say="life"],.loopfig.rules[data-show="workout"] [data-say="workout"],
+.loopfig.rules[data-show="games"] [data-say="games"],.loopfig.rules[data-show="ai"] [data-say="ai"] {display:block;animation:loop-fade .25s ease-out}
+@keyframes loop-fade {from{opacity:0;translate:0 3px}}
+@media (prefers-reduced-motion:reduce){.loopfig.rules [data-say]{animation:none}}

@@ -1,0 +1,100 @@
+---
+/**
+ * Entry 076 figures. "world": a slime visits three looping tracks (factory, craft, trap), drawn with a
+ * lazily loaded Three.js scene; the controls and ledger work without WebGL. "sort": three questions.
+ */
+import './loops.css';
+import { questions, domains } from './data';
+import { rules, lenses } from './rules-data';
+const parts = (await Astro.slots.render('default')).split(/<div data-loop="(\w+)"><\/div>/);
+if (parts.filter((_, i) => i % 2).join() !== 'world,rules,sort') throw Error('Check entry 076 figures');
+const first = domains[0];
+const d = first.dress;
+const zones = [
+  { id: 'factory', kind: 'Factory', name: d.factory },
+  { id: 'craft', kind: 'Craft', name: d.craft },
+  { id: 'trap', kind: 'Trap', name: d.trap },
+];
+---
+<Fragment set:html={parts[0]} />
+<loop-world class="loopfig world">
+  <div class="legend">01 / Three loops <span>Illustration · tap a track to go there</span></div>
+  <div class="chips" role="group" aria-label="Dress the world as">
+    {domains.map((x, i) => <button type="button" data-dress={x.id} aria-pressed={i === 0 ? 'true' : 'false'}>{x.name}</button>)}
+  </div>
+  <div class="stage" data-stage tabindex="0" aria-label="Slime world: three looping tracks. Use the arrow keys to move, or the buttons below.">
+    {zones.map((z) => <span class="tag" data-tag={z.id} aria-hidden="true"><b>{z.kind}</b><span data-name={z.id}>{z.name}</span></span>)}
+    <span class="pop" data-pop hidden aria-hidden="true"></span>
+    <span class="hint" data-hint hidden aria-hidden="true"></span>
+    <p class="nojs" data-nojs>The 3D world needs JavaScript. In it, a slime runs three tracks. The factory belt keeps producing after the slime leaves. On the craft track you jump the hurdles yourself, and the slime grows with each level. The trap pays a doubling score on its own while the slime slowly fades.</p>
+    <p class="flat">3D view unavailable on this device. The buttons and ledger still run the same world.</p>
+  </div>
+  <div class="controls" role="group" aria-label="Go to a track">
+    {zones.map((z) => <button type="button" data-go={z.id} aria-pressed="false">{z.kind}</button>)}
+    <button type="button" data-out-btn>Step out</button>
+    <button type="button" data-jump class="jumpbtn" hidden>Jump</button>
+  </div>
+  <div class="warn" data-warn hidden>
+    <button type="button" data-stay>Stay</button><button type="button" class="ink" data-insist>Leave anyway</button>
+  </div>
+  <p class="explain say" aria-live="polite" data-caption>Visit all three tracks. Watch what each one leaves behind.</p>
+  <div class="ledger">
+    <div data-col="factory"><span class="k">Factory · <span data-name="factory">{d.factory}</span></span><strong data-out>0</strong><span>left behind: <span data-unit>{d.unit}</span></span><span class="soft">your laps add: nothing</span></div>
+    <div data-col="craft"><span class="k">Craft · <span data-name="craft">{d.craft}</span></span><strong>Level <span data-level>0</span></strong><span>left behind: <span data-gain>{d.gain}</span></span><span class="meter" data-meter aria-hidden="true"><i></i></span></div>
+    <div data-col="trap"><span class="k">Trap · <span data-name="trap">{d.trap}</span></span><strong data-score>0</strong><span><span data-points>{d.points}</span> on the board</span><span class="soft">left behind: <span data-you>nothing</span></span></div>
+  </div>
+  <div class="envrow">
+    <button type="button" data-envelope disabled>Envelope (unlocks in the trap)</button>
+    <span class="explain" data-env-text>{d.envelope}</span>
+    <button type="button" class="link" data-reset>Start over</button>
+  </div>
+</loop-world>
+<Fragment set:html={parts[2]} />
+<loop-rules class="loopfig rules" data-show="life">
+  <div class="legend">02 / Nine rules, off the keyboard <span>His one-liners, our translations</span></div>
+  <div class="chips" role="group" aria-label="Translate the rules into">
+    {lenses.map((l, i) => <button type="button" data-lens={l.id} aria-pressed={i === 0 ? 'true' : 'false'}>{l.name}</button>)}
+  </div>
+  <ol class="rulelist">
+    {rules.map((r, i) => (
+      <li>
+        <span class="rn">{String(i + 1).padStart(2, '0')}</span>
+        <div>
+          <b>{r.name}</b> <q>{r.quote}</q>
+          {lenses.map((l) => <p data-say={l.id}>{r.say[l.id]}</p>)}
+        </div>
+      </li>
+    ))}
+  </ol>
+</loop-rules>
+<Fragment set:html={parts[4]} />
+<loop-sort class="loopfig ph-no-capture">
+  <div class="legend">03 / Sort a loop <span>3 questions</span></div>
+  <div class="chips" role="group" aria-label="Area of life">
+    {domains.map((x, i) => <button type="button" data-domain={x.id} aria-pressed={i === 0 ? 'true' : 'false'}>{x.name}</button>)}
+  </div>
+  <div class="presets" role="group" aria-label="Example loops">
+    {first.presets.map((p, i) => <button type="button" data-preset={i} aria-pressed="false">{p.label}</button>)}
+  </div>
+  <label class="own">Or your own loop<input data-own maxlength="120" autocomplete="off" placeholder="Checking email first thing" /></label>
+  <ol class="questions">
+    {questions.map((q, i) => (
+      <li data-q={i}>
+        <span class="qn">Q{i + 1}</span>
+        <span class="qt">{q}</span>
+        <span class="yn"><button type="button" data-a="yes" aria-pressed="false">Yes</button><button type="button" data-a="no" aria-pressed="false">No</button></span>
+      </li>
+    ))}
+  </ol>
+  <div class="verdict" aria-live="polite" data-verdict>
+    <div class="kind" data-kind>—</div>
+    <p data-rule>Pick an example above, or answer for a loop of your own.</p>
+    <p class="move" data-move></p>
+  </div>
+</loop-sort>
+<Fragment set:html={parts[6]} />
+<script>
+  import './world';
+  import './rules';
+  import './sort';
+</script>

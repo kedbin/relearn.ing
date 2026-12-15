@@ -15,6 +15,7 @@ import UnkernelLab from '../../components/article/unkernel-lab/UnkernelLab.astro
 import VoiceLab from '../../components/article/voice-lab/VoiceLab.astro';
 import Score from '../../components/score/Score.astro';
 import Experiments from '../../components/representations/Experiments.astro';
+import Loops from '../../components/loops/Loops.astro';
 import { tocHeadings, shouldShowToc, bodyEmbedsVideo } from '../../components/article/article-utils';
 import {
   getEntries, entryNo, domainOf, topicOf, domainDotClass, readingTime, formatDate, relatedEntries, neighbours,
@@ -91,6 +92,9 @@ const related = series.length > 1 ? [] : relatedEntries(entry, all, 3);
           {entry.id === 'entry-075' && (
             <p class="mt-2 text-sm text-muted">Full audio edition · AI narration in my own voice, with musical examples.</p>
           )}
+          {entry.id === 'entry-076' && (
+            <p class="mt-2 text-sm text-muted">Audio edition · AI narration in my own voice.</p>
+          )}
           {entry.id === 'entry-074' && (
             <p class="mt-2 text-sm text-muted">Full audio edition · AI narration in my own voice, with short sound demonstrations.</p>
           )}
@@ -126,7 +130,7 @@ const related = series.length > 1 ? [] : relatedEntries(entry, all, 3);
         )}
         <div class="wrap-narrow">
           <div class="prose-lab" data-pen-prose>
-            {entry.id === 'entry-074' ? <Experiments><Content /></Experiments> : entry.id === 'entry-075' ? <Score><Content /></Score> : <Content />}
+            {entry.id === 'entry-074' ? <Experiments><Content /></Experiments> : entry.id === 'entry-075' ? <Score><Content /></Score> : entry.id === 'entry-076' ? <Loops><Content /></Loops> : <Content />}
           </div>
           <p class="mt-16 flex items-center gap-3 text-faint" aria-hidden="true">
             <span class="h-px flex-1 bg-line/10"></span>
