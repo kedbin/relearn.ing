@@ -17,6 +17,7 @@ import Score from '../../components/score/Score.astro';
 import Experiments from '../../components/representations/Experiments.astro';
 import Sorter from '../../components/jev/Sorter.astro';
 import Loops from '../../components/loops/Loops.astro';
+import Knife from '../../components/knife/Knife.astro';
 import { tocHeadings, shouldShowToc, bodyEmbedsVideo } from '../../components/article/article-utils';
 import {
   getEntries, entryNo, domainOf, topicOf, domainDotClass, readingTime, formatDate, relatedEntries, neighbours,
@@ -96,7 +97,7 @@ const related = series.length > 1 ? [] : relatedEntries(entry, all, 3);
           {entry.id === 'entry-076' && (
             <p class="mt-2 text-sm text-muted">Audio edition · AI narration in my own voice.</p>
           )}
-          {entry.id === 'entry-077' && (
+          {(entry.id === 'entry-077' || entry.id === 'entry-078') && (
             <p class="mt-2 text-sm text-muted">Audio edition · AI narration in my own voice.</p>
           )}
           {entry.id === 'entry-074' && (
@@ -134,7 +135,7 @@ const related = series.length > 1 ? [] : relatedEntries(entry, all, 3);
         )}
         <div class="wrap-narrow">
           <div class="prose-lab" data-pen-prose>
-            {entry.id === 'entry-074' ? <Experiments><Content /></Experiments> : entry.id === 'entry-075' ? <Score><Content /></Score> : entry.id === 'entry-076' ? <Loops><Content /></Loops> : entry.id === 'entry-077' ? <Sorter><Content /></Sorter> : <Content />}
+            {entry.id === 'entry-074' ? <Experiments><Content /></Experiments> : entry.id === 'entry-075' ? <Score><Content /></Score> : entry.id === 'entry-076' ? <Loops><Content /></Loops> : entry.id === 'entry-077' ? <Sorter><Content /></Sorter> : entry.id === 'entry-078' ? <Knife><Content /></Knife> : <Content />}
           </div>
           <p class="mt-16 flex items-center gap-3 text-faint" aria-hidden="true">
             <span class="h-px flex-1 bg-line/10"></span>

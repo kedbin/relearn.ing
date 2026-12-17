@@ -1,0 +1,63 @@
+---
+/**
+ * Entry 078 figures. "bench": saw through a tray of chicken with a dull knife, sharpen it, feel the difference
+ * (lazily loaded Three.js; buttons and the time ribbon work without it). "rule": the same sum for the reader's own knife.
+ */
+import './knife.css';
+import { presets, neverStopping, clock, decide, spell, FULL_EDGE, FIX_STEPS, SAVED_STEPS, LEFT_STEPS } from './model';
+const parts = (await Astro.slots.render('default')).split(/<div data-knife="(\w+)"><\/div>/);
+if (parts.filter((_, i) => i % 2).join() !== 'bench,rule') throw Error('Check entry 078 figures');
+const p = presets[0];
+---
+<Fragment set:html={parts[0]} />
+<noscript><style is:inline>.knifefig :is(.controls,.chips,.foot,.dials){display:none !important}</style></noscript>
+<knife-bench class="knifefig bench">
+  <div class="legend">01 / The tray <span>Illustration · made-up timings</span></div>
+  <div class="chips" role="group" aria-label="How many thighs are left to cut">
+    {[15, 3, 1].map((n) => <button type="button" data-job={n} aria-pressed={n === 15 ? 'true' : 'false'}>{n} {n === 1 ? 'thigh' : 'thighs'}</button>)}
+  </div>
+  <div class="stage" data-stage tabindex="0" role="application" aria-label="A knife, a tray of chicken thighs and a whetstone. Press Space to make a stroke, or S to move between the board and the stone. The buttons below do the same.">
+    <span class="hint" data-hint aria-hidden="true">Drag side to side to cut</span>
+    <p class="nojs" data-nojs>This bench needs JavaScript. In it, a dull knife takes seven strokes to cut each thigh, about 70 seconds. Three minutes on the whetstone brings that down to one stroke. Over fifteen thighs, sharpening first takes 5:30 and never stopping takes 17:30. With one thigh left, sharpening loses: 3:10 against 1:10.</p>
+    <p class="flat">3D view unavailable on this device. The buttons and the bars still work.</p>
+  </div>
+  <div class="controls" role="group" aria-label="Knife controls">
+    <button type="button" data-act class="primary">Saw · 10 s</button>
+    <button type="button" data-swap>Sharpen · 3 min</button>
+    <button type="button" data-finish disabled>Finish the tray</button>
+  </div>
+  <p class="say" aria-live="polite" data-say>Fifteen thighs, and a knife that hasn’t been sharpened in a long time.</p>
+  <div class="ribbon">
+    <div class="row"><span class="k">You</span><div class="bar" data-you aria-hidden="true"></div><strong data-time>0:00</strong></div>
+    <div class="row"><span class="k">Never stopping</span><div class="bar"><div class="ghost" data-never aria-hidden="true">{Array.from({ length: 15 }, () => <i></i>)}</div></div><strong data-never-time>{clock(neverStopping(15))}</strong></div>
+  </div>
+  <div class="foot">
+    <span data-count>0 of 15 cut</span>
+    <span class="edge">Edge <span aria-hidden="true">{Array.from({ length: FULL_EDGE }, () => <i data-notch></i>)}</span></span>
+    <button type="button" class="link" data-reset>Start over</button>
+  </div>
+</knife-bench>
+<Fragment set:html={parts[2]} />
+<knife-rule class="knifefig rule" data-call="sharpen">
+  <div class="legend">02 / Sharpen, or just cut? <span>Example numbers · try your own</span></div>
+  <div class="chips" role="group" aria-label="Examples">
+    {presets.map((x, i) => <button type="button" data-preset={x.id} aria-pressed={i === 0 ? 'true' : 'false'}>{x.name}</button>)}
+  </div>
+  <div class="dials">
+    <label><span>Fixing it takes</span><output data-fix-out>{spell(p.fix)}</output><input class="ph-no-capture" type="range" min="0" max={FIX_STEPS.length - 1} step="1" value={FIX_STEPS.indexOf(p.fix)} data-fix /></label>
+    <label><span>Each time, it saves</span><output data-saved-out>{spell(p.saved)}</output><input class="ph-no-capture" type="range" min="0" max={SAVED_STEPS.length - 1} step="1" value={SAVED_STEPS.indexOf(p.saved)} data-saved /></label>
+    <label><span>I’ll do this</span><output data-left-out>{p.left} more times</output><input class="ph-no-capture" type="range" min="0" max={LEFT_STEPS.length - 1} step="1" value={LEFT_STEPS.indexOf(p.left)} data-left /></label>
+  </div>
+  <div class="answer">
+    <p class="call"><span data-word>Sharpen.</span></p>
+    <p class="why" data-why aria-live="polite">It pays for itself by repetition {decide(p.fix, p.saved, p.left).paysOn} of {p.left}. You end up {spell(decide(p.fix, p.saved, p.left).net)} ahead.</p>
+    <div class="dots" data-dots aria-hidden="true">{Array.from({ length: p.left }, (_, i) => <i data-free={i + 1 > 3 ? '' : undefined}></i>)}</div>
+    <p class="key"><span><i></i> paying back the fix</span><span><i data-free></i> easier for free</span></p>
+    <p class="note" data-note>{p.note}</p>
+  </div>
+</knife-rule>
+<Fragment set:html={parts[4]} />
+<script>
+  import './bench';
+  import './rule';
+</script>

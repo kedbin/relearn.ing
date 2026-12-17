@@ -1,0 +1,92 @@
+.knifefig {
+  display:block;margin:2.4rem 0;padding:clamp(15px,4vw,32px);
+  border:1px solid rgb(var(--line)/.2);border-radius:5px;background:rgb(var(--surface));color:rgb(var(--text));
+  font:15px/1.45 "Geist Variable",sans-serif;
+}
+.knifefig .legend {
+  display:flex;justify-content:space-between;align-items:baseline;gap:4px 12px;flex-wrap:wrap;
+  font:12px/1.4 "Geist Mono Variable",monospace;text-transform:uppercase;letter-spacing:.06em;
+}
+.knifefig .legend span {color:rgb(var(--muted))}
+.knifefig button {
+  min-height:44px;padding:10px 14px;border:1px solid rgb(var(--line)/.2);border-radius:5px;
+  background:rgb(var(--bg));color:rgb(var(--text));font-size:14px;font-weight:500;line-height:1.25;text-align:center;
+  transition:background-color .15s,border-color .15s,color .15s;touch-action:manipulation;
+}
+.knifefig button:hover {border-color:rgb(var(--accent))}
+.knifefig :is(button,input,.stage):focus-visible {outline:2px solid rgb(var(--accent));outline-offset:2px}
+.knifefig button:is(.primary,[aria-pressed=true]) {background:rgb(var(--accent));color:rgb(var(--bg));border-color:rgb(var(--accent))}
+.knifefig button:disabled {opacity:.5;cursor:not-allowed}
+.knifefig .chips {display:flex;flex-wrap:wrap;gap:6px;margin-top:16px}
+.knifefig .chips button {padding:8px 14px;border-radius:99px}
+.knifefig p {margin:0}
+
+/* 01 / The tray */
+.knifefig .stage {
+  position:relative;margin-top:14px;aspect-ratio:16/10;border-radius:5px;overflow:hidden;background:rgb(var(--surface));
+  cursor:ew-resize;touch-action:pan-y;user-select:none;-webkit-user-select:none;
+}
+.bench-canvas {position:absolute;inset:0;width:100%;height:100%;display:block}
+.knifefig .nojs,.knifefig .flat {position:absolute;inset:0;display:grid;place-items:center;padding:20px;text-align:center;font-size:14px;color:rgb(var(--muted));background:rgb(var(--surface-2))}
+.knifefig .flat,.knifefig[data-ui] .nojs,.knifefig .nojs[hidden] {display:none}
+.knifefig[data-ui=flat] .flat {display:grid}
+.knifefig .hint {
+  position:absolute;left:50%;bottom:12px;transform:translateX(-50%);z-index:1;width:max-content;max-width:calc(100% - 24px);
+  padding:8px 15px;border-radius:99px;background:rgb(var(--scrim)/.78);color:rgb(var(--on-media));
+  font:12px/1.25 "Geist Mono Variable",monospace;letter-spacing:.03em;text-align:center;pointer-events:none;
+}
+.knifefig:not([data-ui="3d"]) .hint,.knifefig .hint[hidden] {display:none}
+.knifefig .controls {display:grid;grid-template-columns:repeat(3,1fr);gap:7px;margin-top:12px}
+.knifefig .say {min-height:3.1em;margin-top:16px;font:1.12rem/1.5 "Newsreader Variable",serif;text-wrap:pretty}
+.knifefig .ribbon {display:grid;gap:8px;margin-top:10px}
+.knifefig .row {display:grid;grid-template-columns:7.4rem 1fr 4.2rem;gap:12px;align-items:center}
+.knifefig .k {font-size:13px;color:rgb(var(--muted))}
+.knifefig .row strong {font:400 28px/1 "Instrument Serif",serif;font-variant-numeric:tabular-nums;text-align:right}
+.knifefig .bar {display:flex;height:26px;background:rgb(var(--line)/.06);border-radius:2px;overflow:hidden}
+.knifefig .bar > i {flex:none;height:100%;background:rgb(var(--work));border-right:1px solid rgb(var(--surface))}
+.knifefig .bar > i[data-kind=hone] {background:rgb(var(--accent))}
+.knifefig .bar > i[data-kind=waste] {background:repeating-linear-gradient(135deg,rgb(var(--accent)) 0 3px,rgb(var(--accent)/.25) 3px 7px)}
+.knifefig .ghost {display:flex;width:100%;height:100%}
+.knifefig .ghost i {flex:1;background:rgb(var(--work)/.34);border-right:1px solid rgb(var(--surface))}
+.knifefig .foot {display:flex;flex-wrap:wrap;align-items:center;gap:4px 20px;margin-top:10px;font-size:13px;color:rgb(var(--muted))}
+.knifefig .edge {display:inline-flex;align-items:center;gap:8px}
+.knifefig .edge > span {display:inline-flex;gap:3px}
+.knifefig .edge i {width:12px;height:4px;border-radius:1px;background:rgb(var(--line)/.16)}
+.knifefig .edge i[data-on] {background:rgb(var(--accent))}
+.knifefig button.link {margin-left:auto;padding:0 2px;border:0;background:none;color:rgb(var(--muted));text-decoration:underline;text-underline-offset:3px}
+.knifefig button.link:hover {color:rgb(var(--accent))}
+
+/* 02 / Sharpen, or just cut? */
+.knifefig .dials {display:grid;gap:8px;margin-top:20px}
+.knifefig .dials label {display:grid;grid-template-columns:9.4rem 1fr 8rem;align-items:center;gap:14px;font-size:14px;color:rgb(var(--muted))}
+.knifefig .dials output {order:3;font:italic 1.15rem/1.2 "Newsreader Variable",serif;color:rgb(var(--text));text-align:right}
+.knifefig .dials input {order:2;width:100%;min-width:0;height:44px;margin:0;accent-color:rgb(var(--accent));cursor:pointer;touch-action:pan-y}
+.knifefig .answer {margin-top:18px;padding-top:20px;border-top:1px solid rgb(var(--line)/.2)}
+.knifefig .call {font:clamp(44px,8vw,68px)/1 "Instrument Serif",serif;letter-spacing:-.02em}
+.knifefig[data-call=sharpen] .call {color:rgb(var(--accent))}
+.knifefig .why {margin-top:10px;min-height:3em}
+.knifefig .dots {display:flex;flex-wrap:wrap;gap:6px;margin-top:10px;min-height:40px;align-content:flex-start}
+.knifefig :is(.dots,.key) i {width:14px;height:14px;border-radius:50%;border:1.5px solid rgb(var(--muted))}
+.knifefig :is(.dots,.key) i[data-free] {background:rgb(var(--accent));border-color:rgb(var(--accent))}
+.knifefig .key {display:flex;flex-wrap:wrap;gap:4px 18px;margin-top:10px;font-size:13px;color:rgb(var(--muted))}
+.knifefig .key span {display:inline-flex;align-items:center;gap:7px}
+.knifefig .key i {width:10px;height:10px}
+.knifefig .note {margin-top:12px;min-height:1.5em;font:italic 1.05rem/1.5 "Newsreader Variable",serif;color:rgb(var(--muted))}
+
+@media (max-width:540px) {
+  .knifefig {margin-inline:-.6rem}
+  .knifefig .legend {font-size:11px;letter-spacing:.02em}
+  .knifefig .chips button {padding:8px 12px}
+  .knifefig .stage {aspect-ratio:1/1;margin-inline:calc(-1*clamp(15px,4vw,32px) + 1px);border-radius:0}
+  .knifefig .controls {grid-template-columns:1fr 1fr}
+  .knifefig .controls [data-finish] {grid-column:1/-1}
+  .knifefig .row {grid-template-columns:1fr auto;gap:3px 12px}
+  .knifefig .row .bar {grid-column:1/-1;grid-row:2}
+  .knifefig .row strong {font-size:24px}
+  .knifefig .say {min-height:4.6em}
+  .knifefig .dials label {grid-template-columns:1fr auto;gap:0 10px}
+  .knifefig .dials output {order:1}
+  .knifefig .dials input {grid-column:1/-1}
+  .knifefig .why {min-height:4.5em}
+}
+@media (prefers-reduced-motion:reduce) {.knifefig button{transition:none}}
