@@ -1,4 +1,5 @@
 ---
+import FormChecks from '../../components/projects/forms/FormChecks.astro';
 import Layout from '../../layouts/Layout.astro';
 import { render } from 'astro:content';
 import AudioPlayer from '../../components/article/AudioPlayer.astro';
@@ -25,6 +26,7 @@ const { name, subtitle } = splitTitle(project.data.title);
 const { date, description, techStack, repoUrl, demoUrl, audioUrl } = project.data;
 const ext = { target: '_blank', rel: 'noopener noreferrer' };
 /** Project-scoped figures; the Three.js module only loads from this page. */
+const forms = project.id === 'form-filler-that-checks';
 const groceries = project.id === 'no-frills';
 const isKindle = project.id === 'kindle-explainer';
 const isTwoSites = project.id === 'two-sites-rebuilt';
@@ -60,6 +62,7 @@ const isTwoSites = project.id === 'two-sites-rebuilt';
         <div class="col-span-2 sm:col-span-1">
           <dt class="label !text-faint">Links</dt>
           <dd class="mt-0.5 flex gap-4">
+            {forms && <a href="#map" class="link inline-flex min-h-10 items-center">Try it ↓</a>}
             {groceries && <a href="#meal-plan" class="link inline-flex min-h-8 items-center">Try it ↓</a>}
             {repoUrl && <a href={repoUrl} {...ext} class="link inline-flex min-h-8 items-center">Repo ↗</a>}
             {demoUrl && <a href={demoUrl} {...ext} class="link inline-flex min-h-8 items-center whitespace-nowrap">{demoLabel(demoUrl)} ↗</a>}
@@ -70,6 +73,7 @@ const isTwoSites = project.id === 'two-sites-rebuilt';
       {audioUrl && (
         <div class="mt-8">
           <AudioPlayer src={audioUrl} title={groceries ? 'Listen' : 'Listen to the write-up'} />
+          {forms && <p class="mt-2 text-sm text-muted">AI narration in my own voice.</p>}
           {groceries && <Narration />}
         </div>
       )}
@@ -79,8 +83,8 @@ const isTwoSites = project.id === 'two-sites-rebuilt';
     {isTwoSites && <RouteBoard />}
 
     <div class="wrap-narrow mt-12 md:mt-14">
-      <div class="prose-lab">
-        {groceries ? <GroceryCase><Content /></GroceryCase> : <Content />}
+      <div class:list={['prose-lab', { 'builder-guide': forms }]}>
+        {forms ? <FormChecks><Content /></FormChecks> : groceries ? <GroceryCase><Content /></GroceryCase> : <Content />}
       </div>
       {isKindle && <KindleFraming />}
     </div>
@@ -114,3 +118,19 @@ const isTwoSites = project.id === 'two-sites-rebuilt';
     </section>
   )}
 </Layout>
+
+<style>
+  .builder-guide :global(pre) {
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+    tab-size: 2;
+  }
+  .builder-guide :global(summary) {
+    cursor: pointer;
+    padding: 12px 0;
+    border-top: 1px solid rgb(var(--line) / .2);
+    font: 500 16px/1.5 "Geist Variable", sans-serif;
+  }
+  .builder-guide :global(details pre) { margin-block: 1em; }
+  .builder-guide :global(td code) { white-space: normal; }
+</style>

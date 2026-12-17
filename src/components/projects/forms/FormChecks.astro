@@ -1,0 +1,152 @@
+---
+import { keys, options } from './checks';
+const parts = (await Astro.slots.render('default')).split(/<div data-check="(\w+)"><\/div>/);
+if (parts.filter((_, i) => i % 2).join() !== 'map,write,tape,labels,mail') throw Error('Check form filler figures');
+---
+<Fragment set:html={parts[0]} />
+<nav id="map" aria-label="Application architecture and failure points" class="font-sans">
+  <div class="cap">One application · Follow a failure ↓</div>
+  {[
+    ['Workflow broker','Queue one job'],
+    ['Keeper socket','Hold one connection','tape','B · Frame 4,098 drops'],
+    ['Signed-in Firefox','WebDriver BiDi'],
+    ['Multi-step ATS form','Workday / Greenhouse / Lever','write','A · Edit reverts'],
+    ['Indexed labels','No field values'],
+    ['Jev System One','Rank candidates','labels','C · Two locations'],
+    ['Code policy gate & readback','Check → edit → verify'],
+    ['Inbox receipt check','After human submission','mail','D · Wrong job'],
+  ].map(([name,note,id,pin],i)=><div class="step">
+    <span class="track font-mono">0{i+1}</span>
+    <div><strong>{name}</strong><div class="cap">{note}</div></div>
+    {id && <a href={'#'+id}>{pin} ↗</a>}
+  </div>)}
+  <div class="return">↳ Update the tracker. Return to the broker for the next job.</div>
+</nav>
+<Fragment set:html={parts[2]} />
+<form-check id="write" class="font-sans ph-no-capture">
+  <div class="cap">A · Northstar / QA Engineer · Preferences · Step 3 of 5</div>
+  <div class="pair">
+    <div><div class="cap">Immediate read</div><div class="line"><span data-left>Remote — Canada</span></div><div data-sent>Direct assignment</div></div>
+    <div><label class="cap" for="location-sample">Preferred work location</label>
+      <input id="location-sample" readonly value="Toronto" class="ph-no-capture" />
+      <div class="result" role="status">Reverted on blur.</div></div>
+  </div>
+  <div class="actions" hidden><button>Try direct .value =</button><button data-reset>Reset</button></div>
+  <div data-static>The native setter kept Remote — Canada after validation.</div>
+</form-check>
+<Fragment set:html={parts[4]} />
+<form-check id="tape" class="font-sans ph-no-capture">
+  <div class="cap">B · Application run / Browser commands · Four bytes per frame</div>
+  <div class="tape">
+    <div class="edge">pool ends at 16,386</div>
+    {keys.map((key,i)=><div class="grouping font-mono" data-current={i===3}>
+      <div class="bytes">{key.split(' ').map((byte,j)=><span class:list={{empty:i*4+j>=10}}>{byte}</span>)}</div>
+      <div class="bracket">4,09{i+5}</div>
+      <div class="desc">{['sent','sent','half a key','all zeros'][i]}</div>
+    </div>)}
+  </div>
+  <div class="result" role="status">Firefox drops the connection.</div>
+  <div class="cap">Keys 4,096–4,098 recorded on Node 22.22.2 with undici 6.24.1.</div>
+  <div class="actions" hidden><button>Send next message</button><button data-reset>Reset</button></div>
+</form-check>
+<Fragment set:html={parts[6]} />
+<form-check id="labels" class="font-sans ph-no-capture">
+  <div class="cap">C · Synthetic application → Only numbered labels cross</div>
+  <div class="pair">
+    <div class="sheet">
+      <strong>Firefox · Candidate details</strong>
+      <div>Phone · ••• ••• ••••</div><div>Email · •••@•••</div><div>Address · ••••••</div>
+      {options[0].labels.map((label,i)=><div class="source"><span class="font-mono">{i}</span> <span data-name>{label}</span></div>)}
+      <div class="cap">All answers stay here.</div>
+    </div>
+    <div>
+      <div class="cap">Jev · Where do you want to work?</div>
+      {options[0].labels.map((label,i)=><div class="vote" data-current={i===1}>
+        <span class="font-mono">{i}</span><span data-name>{label}</span>
+        <div><i style={`width:${options[0].probabilities[i]}%`}></i></div>
+        <span class="font-mono" data-p>{options[0].probabilities[i]}%</span>
+      </div>)}
+    </div>
+  </div>
+  <div class="result" role="status">Index 1 · Check the live field before editing.</div>
+  <div class="actions" hidden><button>Rank the labels</button><button data-reset>Reset</button></div>
+  <div data-static>Two “Location” labels split 48% / 50%. Stop for review.</div>
+</form-check>
+<Fragment set:html={parts[8]} />
+<form-check id="mail" class="font-sans ph-no-capture">
+  <div class="cap">D · Synthetic inbox / 10:01 · portal.example</div>
+  <div class="pair">
+    <div>
+      <div class="line" data-subject>Application received — QA Engineer (Northstar)</div>
+      <div data-kind>Jev · 97% receipt</div>
+    </div>
+    <div>
+      <div class="cap">Application tracker</div>
+      <div class="line">Northstar — QA Engineer <span data-match>Confirmed</span></div>
+      <div class="line">Beacon — Agentic SDET <span>Unconfirmed</span></div>
+    </div>
+  </div>
+  <div class="result" role="status">Only Northstar matches. Don’t resubmit to Beacon.</div>
+  <div class="actions" hidden><button>Match receipt</button><button data-route="2">Security code</button><button data-route="3">Verification link</button><button data-reset>Reset</button></div>
+</form-check>
+<Fragment set:html={parts[10]} />
+<script>
+  import './controls';
+</script>
+<style>
+  form-check{display:block;border-block:1px solid rgb(var(--line)/.22);padding:20px 0;scroll-margin-top:96px;font-size:15px;line-height:1.5}
+  form-check > .cap:first-child{margin-bottom:16px}
+  .cap{font-size:13px;color:rgb(var(--muted))}
+  .pair{display:grid;grid-template-columns:1fr 1fr;gap:28px}
+  .line{display:flex;justify-content:space-between;gap:12px;align-items:center;padding:10px 0;border-bottom:1px solid rgb(var(--line)/.2)}
+  #map{scroll-margin-top:90px;font-size:15px;line-height:1.35;padding:16px 0;border-block:1px solid rgb(var(--line)/.25)}
+  .step{display:grid;grid-template-columns:34px 1fr auto;align-items:center;position:relative;padding:7px 0}
+  .track{color:rgb(var(--accent));background:rgb(var(--bg));z-index:1}
+  .step:before{content:'';position:absolute;left:8px;top:0;bottom:0;border-left:1px solid rgb(var(--line)/.3)}
+  .step a{font-size:14px;display:flex;align-items:center;min-height:40px;padding:4px 10px;background:rgb(var(--surface));color:rgb(var(--accent));text-decoration:none;border-left:2px solid}
+  .step a:hover{text-decoration:underline}
+  .return{font-size:14px;padding-top:8px}
+  @media(max-width:520px){.step{grid-template-columns:28px 1fr}.step a{grid-column:2;margin-top:4px}}
+  #write input{display:block;background:rgb(var(--surface));width:100%;min-width:0;border:1px solid rgb(var(--line)/.35);padding:10px;font-size:16px}
+  #write .line span{font-size:18px}
+  .result{font-size:19px;line-height:1.35;margin:14px 0 4px}
+  [role=status]{font-weight:600}
+  .actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:16px}
+  .actions[hidden]{display:none}
+  button{min-height:44px;padding:8px 14px;background:rgb(var(--text));color:rgb(var(--bg));font-weight:500}
+  button[data-reset]{background:none;color:rgb(var(--muted))}
+  button:hover:enabled{text-decoration:underline}
+  button:disabled{opacity:.5}
+  [data-current=true]{color:rgb(var(--accent))}
+  .tape{display:grid;grid-template-columns:repeat(4,1fr);gap:0 3px}
+  .edge{grid-column:1/-1;width:62.5%;text-align:right;border-right:2px solid;padding:0 6px 6px 0;font-size:13px;position:relative}
+  .edge:after{content:'';position:absolute;right:-2px;top:100%;height:44px;border-right:2px solid;z-index:1}
+  .bytes{display:grid;grid-template-columns:repeat(4,1fr);gap:3px}
+  .grouping{font-size:13px;line-height:1.4}
+  .bytes span{height:44px;display:grid;place-items:center;background:rgb(var(--surface-2))}
+  .bytes .empty{background:none;border:1px dashed rgb(var(--line)/.35)}
+  .bracket{margin-top:5px;border-top:2px solid rgb(var(--line)/.2);padding-top:6px}
+  [data-current=true] .bracket{border-color:currentColor}
+  [data-current=true] .bytes span{box-shadow:inset 0 0 0 1.5px currentColor}
+  .sheet{background:rgb(var(--surface));color:rgb(var(--muted));padding:14px;line-height:1.9}
+  .source{border:1px dashed rgb(var(--line)/.4);padding-inline:8px;margin:4px 0;background:rgb(var(--bg));color:rgb(var(--text))}
+  .vote{display:grid;grid-template-columns:12px 1.6fr 1fr 36px;gap:8px;align-items:center;padding:0 10px;min-height:62px;margin-top:8px;border:1px solid rgb(var(--line)/.2)}
+  .vote[data-current=true]{border:2px solid currentColor}
+  .vote i{display:block;height:8px;background:rgb(var(--line)/.35);transition:width .25s}
+  .vote[data-current=true] i{background:currentColor}
+  .font-mono:not(.grouping){font-size:13px}
+  #mail .line{border-top:1px solid rgb(var(--line)/.2);border-bottom:none}
+  @media(max-width:620px){
+    .pair{grid-template-columns:1fr;gap:16px}
+    .grouping{font-size:11px}
+    .bytes,.tape{column-gap:1px}
+    .bytes span,.edge:after{height:36px}
+    .result{font-size:18px}
+    button{padding-inline:10px;font-size:14px}
+  }
+  @media(max-width:359px){
+    .grouping{font-size:10px;letter-spacing:-.04em}
+    .vote{font-size:14px}
+  }
+  @media(prefers-reduced-motion:reduce){.vote i{transition:none}}
+</style>
