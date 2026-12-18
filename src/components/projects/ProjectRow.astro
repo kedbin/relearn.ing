@@ -22,6 +22,7 @@ const ext = { target: '_blank', rel: 'noopener noreferrer' };
   </p>
 
   <div class="min-w-0">
+    {project.data.todo && <p class="label mb-3 text-accent">High priority · To do</p>}
     <h2>
       <a href={href}
         class:list={['row-title h-display block outline-none transition-colors after:absolute after:inset-0 after:content-[""] focus-visible:after:outline focus-visible:after:outline-2 focus-visible:after:outline-accent', lead ? 'text-5xl md:text-7xl' : 'text-[2.1rem] md:text-[2.5rem]']}

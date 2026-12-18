@@ -4,7 +4,10 @@ import ProjectRow from '../../components/projects/ProjectRow.astro';
 import { getProjects } from '../../lib/content';
 
 const projects = await getProjects();
-const [lead, ...rest] = projects;
+// Keep high-priority work above the chronological archive.
+const [lead, ...rest] = projects.sort((a, b) =>
+  Number(b.data.todo?.priority === 'high') - Number(a.data.todo?.priority === 'high')
+);
 ---
 
 <Layout

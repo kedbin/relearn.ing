@@ -1,0 +1,154 @@
+---
+import { months } from './plan';
+---
+<figure class="border-y py-6">
+  <figcaption>
+    <span class="label"><i class="sq"></i>Hand-built example · No model run</span>
+    <h2 class="h-display mt-4 text-4xl">One seat. Two cancellations.</h2>
+    <p class="mt-3 leading-relaxed">A class is full. You cancel your booking, then tap cancel again because the page looks stuck. Only one seat should open.</p>
+  </figcaption>
+  <fieldset class="ph-no-capture mt-6">
+    <legend class="mb-2 text-sm text-muted">What should the test check?</legend>
+    <div class="flex flex-wrap gap-x-5">
+      <label><input type="radio" name="check" checked /> Message only</label>
+      <label><input type="radio" name="check" value="count" /> Seat count</label>
+    </div>
+    <table class="mt-3 w-full table-fixed text-center text-sm">
+      <thead><tr><th class="w-[38%]">Open seats</th><th>Correct</th><th>Faulty</th></tr></thead>
+      <tbody>
+        {['Before', 'Cancel', 'Cancel again'].map((action, i) => (
+          <tr class:list={{counts: i === 2}}>
+            <th scope="row">{action}</th>
+            {[Math.min(1, i), i].map(n => (
+              <td><span class="num">{n}</span>{Array.from({length: n}, () => <i aria-hidden="true" class="seat" />)}</td>
+            ))}
+          </tr>
+        ))}
+        <tr class="messages"><th scope="row">Reply</th><td>Cancelled</td><td>Cancelled</td></tr>
+        <tr class="font-semibold"><th scope="row">Test</th><td>Pass</td><td aria-live="polite">
+          <span class="weak">Pass</span><span class="strong text-accent">Fail</span>
+        </td></tr>
+      </tbody>
+    </table>
+    <p class="mt-4 leading-relaxed" aria-live="polite">
+      <span class="weak">Both replies say “Cancelled”, so the same test passes twice. Switch to the seat count to check what the next customer can book.</span>
+      <span class="strong">The faulty system offers two seats instead of one. The test now fails for the right reason: someone could book a seat that doesn’t exist.</span>
+    </p>
+  </fieldset>
+</figure>
+
+<p class="my-9 font-serif text-xl leading-relaxed">This series starts with a test we wrote by hand. Next, we’ll ask AI to write one. It earns credit only if it passes on the correct system and catches the planted bug at the expected check. A crash doesn’t count.</p>
+
+<reliability-plan id="roadmap" class="ph-no-capture block scroll-mt-24 border-t pt-8">
+  <p class="label"><i class="sq"></i>Planned series · Six months</p>
+  <h2 class="h-display mt-4 text-4xl">Your project checklist</h2>
+  <p class="mt-3 text-sm text-muted" data-storage>Check off work as you go. Saving progress requires JavaScript.</p>
+  <div class="my-6 bg-surface p-4" hidden data-summary>
+    <p class="num text-sm" aria-live="polite"></p>
+    <progress class="my-3 block h-2 w-full" aria-label="Tasks completed"></progress>
+    <a class="link inline-flex min-h-10 items-center" href="#roadmap"></a>
+  </div>
+  {months.map(({ title, question, tasks }, i) => (
+    <details class="border-b py-3" open={i === 0}>
+      <summary class="cursor-pointer py-2">
+        <span class="num text-xs uppercase text-accent">Month 0{i + 1}</span>
+        <span class="num float-right text-xs text-muted" data-count></span>
+        <span class="h-title mt-1 block text-xl">{title}</span>
+        <span class="mt-1 block text-sm text-muted">{question}</span>
+      </summary>
+      {tasks.map(([id, task], index) => (
+        <>
+          {!i && (index === 0 || index === 5) && <h3 class="label mb-2 mt-5">{index ? 'Weeks 2–4' : 'Week 1'}</h3>}
+          <label class="items-start py-3 leading-relaxed">
+            <input type="checkbox" id={id} class="mt-1 scroll-mt-32" />
+            <span>{task}</span>
+          </label>
+        </>
+      ))}
+    </details>
+  ))}
+</reliability-plan>
+
+<script>
+  import { progress } from './plan';
+
+  class ReliabilityPlan extends HTMLElement {
+    connectedCallback() {
+      const key = 'relearn:ai-reliability:v1';
+      const boxes = [...this.querySelectorAll<HTMLInputElement>('input')];
+      const ids = boxes.map(box => box.id);
+      const summary = this.querySelector<HTMLElement>('[data-summary]')!;
+      const meter = summary.querySelector('progress')!;
+      const link = summary.querySelector('a')!;
+      const note = this.querySelector('[data-storage]')!;
+      const unavailable = 'Storage unavailable. Changes will be lost when you leave this page.';
+      let saved: unknown;
+      try {
+        saved = JSON.parse(localStorage.getItem(key) ?? '[]');
+        note.textContent = 'Your checks stay in this browser. They don’t indicate published results.';
+      } catch {
+        note.textContent = unavailable;
+      }
+      const initial = progress(ids, saved);
+      boxes.forEach(box => box.checked = initial.done.includes(box.id));
+
+      const update = () => {
+        const { done, next } = progress(ids, boxes.filter(box => box.checked).map(box => box.id));
+        summary.hidden = false;
+        meter.max = boxes.length;
+        meter.value = done.length;
+        summary.querySelector('p')!.textContent = next
+          ? done.length + ' of ' + boxes.length + ' tasks complete'
+          : 'All six months complete';
+        for (const month of this.querySelectorAll('details')) {
+          month.querySelector('[data-count]')!.textContent =
+            month.querySelectorAll(':checked').length + ' / ' + month.querySelectorAll('input').length;
+        }
+        const target = boxes.find(box => box.id === next);
+        link.hidden = !target;
+        if (target) {
+          link.href = '#' + next;
+          link.textContent = 'Next: ' + target.labels![0].textContent!.trim();
+          link.onclick = event => {
+            event.preventDefault();
+            target.closest('details')!.open = true;
+            target.focus({ preventScroll: true });
+            target.scrollIntoView({ block: 'center' });
+          };
+        }
+        return done;
+      };
+      update();
+      this.onchange = () => {
+        const done = update();
+        try {
+          localStorage.setItem(key, JSON.stringify(done));
+          note.textContent = 'Progress saved in this browser only.';
+        } catch {
+          note.textContent = unavailable;
+        }
+      };
+    }
+  }
+  if (!customElements.get('reliability-plan')) customElements.define('reliability-plan', ReliabilityPlan);
+</script>
+
+<style>
+  label { display: flex; gap: .75rem; cursor: pointer; min-height: 44px; }
+  fieldset label { align-items: center; }
+  input { width: 1.15rem; height: 1.15rem; flex: none; }
+  input, progress { accent-color: rgb(var(--accent)); }
+  progress { appearance: none; background: rgb(var(--surface-2)); border: 0; }
+  progress::-webkit-progress-bar { background: rgb(var(--surface-2)); }
+  progress::-webkit-progress-value { background: rgb(var(--accent)); }
+  progress::-moz-progress-bar { background: rgb(var(--accent)); }
+  input:checked + span { color: rgb(var(--muted)); text-decoration: line-through; }
+  th, td { padding: .75rem 0; border-bottom: 1px solid rgb(var(--line) / var(--hair-a)); }
+  th:first-child { text-align: left; padding-left: .35rem; }
+  .seat { display: inline-block; margin-left: .3rem; width: .65rem; height: .85rem; background: rgb(var(--accent)); }
+  fieldset:not(:has([value=count]:checked)) .messages > *,
+  fieldset:has([value=count]:checked) .counts > * { background: rgb(var(--accent) / .1); }
+  fieldset:not(:has([value=count]:checked)) .strong,
+  fieldset:has([value=count]:checked) .weak, [hidden] { display: none; }
+  @media (max-width: 360px) { table { font-size: .78rem; } }
+</style>

@@ -1,4 +1,5 @@
 ---
+import Reliability from '../../components/projects/reliability/Reliability.astro';
 import FormChecks from '../../components/projects/forms/FormChecks.astro';
 import Layout from '../../layouts/Layout.astro';
 import { render } from 'astro:content';
@@ -26,6 +27,7 @@ const { name, subtitle } = splitTitle(project.data.title);
 const { date, description, techStack, repoUrl, demoUrl, audioUrl } = project.data;
 const ext = { target: '_blank', rel: 'noopener noreferrer' };
 /** Project-scoped figures; the Three.js module only loads from this page. */
+const reliability = project.id === 'ai-reliability';
 const forms = project.id === 'form-filler-that-checks';
 const groceries = project.id === 'no-frills';
 const isKindle = project.id === 'kindle-explainer';
@@ -46,7 +48,12 @@ const isTwoSites = project.id === 'two-sites-rebuilt';
       <p class="dek mt-6 text-lg leading-relaxed md:text-xl">{description}</p>
       {groceries && <Opening />}
 
-      <dl class="mt-10 grid grid-cols-2 gap-x-6 gap-y-5 border-y py-5 text-sm sm:grid-cols-[auto_auto_1fr_auto]">
+      {reliability ? (
+        <p class="mt-5 flex flex-wrap items-center gap-x-5 text-sm">
+          <span class="label">Series introduction</span>
+          <a class="link inline-flex min-h-10 items-center" href="#roadmap">Six-month plan ↓</a>
+        </p>
+      ) : <dl class="mt-10 grid grid-cols-2 gap-x-6 gap-y-5 border-y py-5 text-sm sm:grid-cols-[auto_auto_1fr_auto]">
         <div>
           <dt class="label !text-faint">Shipped</dt>
           <dd class="num mt-1.5 text-xs text-text">{formatDate(date)}</dd>
@@ -68,7 +75,7 @@ const isTwoSites = project.id === 'two-sites-rebuilt';
             {demoUrl && <a href={demoUrl} {...ext} class="link inline-flex min-h-8 items-center whitespace-nowrap">{demoLabel(demoUrl)} ↗</a>}
           </dd>
         </div>
-      </dl>
+      </dl>}
 
       {audioUrl && (
         <div class="mt-8">
@@ -83,6 +90,7 @@ const isTwoSites = project.id === 'two-sites-rebuilt';
     {isTwoSites && <RouteBoard />}
 
     <div class="wrap-narrow mt-12 md:mt-14">
+      {reliability && <Reliability />}
       <div class:list={['prose-lab', { 'builder-guide': forms }]}>
         {forms ? <FormChecks><Content /></FormChecks> : groceries ? <GroceryCase><Content /></GroceryCase> : <Content />}
       </div>

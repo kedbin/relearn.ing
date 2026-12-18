@@ -36,6 +36,7 @@ const projects = defineCollection({
     demoUrl: z.string().optional(),
     repoUrl: z.string().optional(),
     techStack: z.array(z.string()),
+    todo: z.object({ priority: z.literal('high') }).optional(),
     audioUrl: z.string().optional(),
   }),
 });
