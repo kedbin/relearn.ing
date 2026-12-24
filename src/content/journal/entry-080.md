@@ -5,6 +5,7 @@ summary: "Time saved is a useful measure when you’ve done the task before. Wha
 status: "Published"
 category: "Relearn Engineering / AI Engineering"
 highlights: []
+audioUrl: "/audio/entry-080.mp3"
 publish_social: false
 linkedin: ""
 threads: ""
