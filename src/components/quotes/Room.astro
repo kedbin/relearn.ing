@@ -1,0 +1,42 @@
+<quote-room class="quotefig">
+  <div class="legend">Ten owners <span>Illustration · yearly income</span></div>
+  <div class="chart" aria-hidden="true">
+    {Array.from({length:10},(_,i)=><i style={`height:${(i===9?620:30)/8}%`}></i>)}
+    <span class="mean" style="bottom:11.125%"></span>
+  </div>
+  <div class="keyline"><span>Median <b>$30,000</b></span><span>Mean <b data-mean>$89,000</b></span></div>
+  <label hidden>Change the tenth income <output>$620,000</output>
+    <input class="ph-no-capture" type="range" min="30" max="800" step="10" value="620" />
+  </label>
+  <p class="say" aria-live="polite">Nine people still earn $30,000. The tenth lifts the average by $59,000.</p>
+</quote-room>
+<script>
+  class QuoteRoom extends HTMLElement {
+    connectedCallback() {
+      const input = this.querySelector('input')!;
+      this.querySelector('label')!.hidden=false;
+      const money = (v:number) => '$'+(v*1000).toLocaleString('en-US');
+      input.oninput=()=>{
+        const top=+input.value, mean=(270+top)/10;
+        this.querySelector('output')!.value=money(top);
+        input.setAttribute('aria-valuetext',money(top));
+        this.querySelector('[data-mean]')!.textContent=money(mean);
+        this.querySelector<HTMLElement>('i:last-of-type')!.style.height=top/8+'%';
+        this.querySelector<HTMLElement>('.mean')!.style.bottom=mean/8+'%';
+        this.querySelector('p')!.textContent=top===30?'All ten earn the average.':'Nine people still earn $30,000. The tenth lifts the average by '+money(mean-30)+'.';
+      };
+      input.dispatchEvent(new Event('input'));
+    }
+  }
+  if(!customElements.get('quote-room'))customElements.define('quote-room',QuoteRoom);
+</script>
+<style>
+.chart{height:185px;display:flex;align-items:flex-end;gap:1.7%;position:relative;border-bottom:1px solid rgb(var(--line)/.35);margin:18px 0}
+.chart i{flex:1;background:rgb(var(--muted))}
+.chart i:last-of-type{background:rgb(var(--accent))}
+.mean{position:absolute;width:100%;border-top:2px dashed rgb(var(--accent))}
+.keyline{display:flex;flex-wrap:wrap;justify-content:space-between;margin-bottom:16px}
+.keyline span:last-child,output{color:rgb(var(--accent))}
+output {float:right}
+input{min-height:44px;width:100%;accent-color:rgb(var(--accent))}
+</style>

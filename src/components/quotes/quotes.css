@@ -1,0 +1,110 @@
+.quotefig {
+  display:block;margin:2.4rem 0;padding:clamp(15px,4vw,32px);
+  border:1px solid rgb(var(--line)/.2);border-radius:5px;background:rgb(var(--surface));color:rgb(var(--text));
+  font:15px/1.45 "Geist Variable",sans-serif;
+}
+.quotefig p {margin:0}
+.quotefig .legend {
+  display:flex;justify-content:space-between;align-items:baseline;gap:4px 12px;flex-wrap:wrap;
+  font:12px/1.4 "Geist Mono Variable",monospace;text-transform:uppercase;letter-spacing:.06em;
+}
+.quotefig .legend span {color:rgb(var(--muted))}
+.quotefig button {
+  min-height:44px;padding:10px 14px;border:1px solid rgb(var(--line)/.2);border-radius:5px;
+  background:rgb(var(--bg));color:rgb(var(--text));font-size:14px;font-weight:500;line-height:1.25;text-align:center;
+  transition:background-color .15s,border-color .15s,color .15s;touch-action:manipulation;
+}
+.quotefig button:hover {border-color:rgb(var(--accent))}
+.quotefig :is(button,input,.stage):focus-visible {outline:2px solid rgb(var(--accent));outline-offset:2px}
+.quotefig button:is(.primary,[aria-pressed=true]) {background:rgb(var(--accent));color:rgb(var(--bg));border-color:rgb(var(--accent))}
+.quotefig button:disabled {opacity:.45;cursor:not-allowed}
+.quotefig .controls {display:flex;gap:7px;margin-top:14px}
+.quotefig .controls button {flex:1;max-width:15rem}
+.quotefig .say {margin-top:14px;font:1.12rem/1.5 "Newsreader Variable",serif;text-wrap:pretty}
+.quotefig .say b {font-weight:600}
+.quotefig .fine {margin-top:14px;font-size:13px;color:rgb(var(--muted))}
+
+/* 01 / Two staircases */
+.quotefig .stage {position:relative;margin-top:14px;aspect-ratio:16/10;border-radius:5px;overflow:hidden;cursor:pointer;touch-action:manipulation}
+.stairs-canvas {position:absolute;inset:0;width:100%;height:100%;display:block}
+.quotefig .flat {position:absolute;inset:0;display:grid;place-items:center;padding:20px;font-size:14px;color:rgb(var(--muted));background:rgb(var(--surface-2))}
+.quotefig .flat span {max-width:44ch}
+.quotefig[data-ui="3d"] .flat {display:none}
+.quotefig .hint {
+  position:absolute;left:12px;top:12px;z-index:1;width:max-content;max-width:calc(100% - 24px);
+  padding:8px 15px;border-radius:99px;background:rgb(var(--scrim)/.78);color:rgb(var(--on-media));
+  font:12px/1.25 "Geist Mono Variable",monospace;letter-spacing:.03em;pointer-events:none;
+}
+.quotefig:not([data-ui="3d"]) .hint,.quotefig .hint[hidden] {display:none}
+.quotefig .steps {display:grid;grid-template-columns:repeat(5,1fr);gap:5px}
+.quotefig .steps button {padding:8px 1px;font-size:13px;letter-spacing:-.01em}
+.quotefig .readout {display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:18px}
+.quotefig .readout > div {padding-top:10px;border-top:1px solid rgb(var(--line)/.2);color:rgb(var(--muted))}
+.quotefig .readout > [data-ahead] {border-top-color:rgb(var(--accent));color:rgb(var(--text))}
+.quotefig .k {display:flex;align-items:center;gap:8px;font-size:14px}
+.quotefig .swatch {width:11px;height:11px;border-radius:2px}
+.quotefig .swatch.job {background:rgb(var(--metal))}
+.quotefig .swatch.own {background:rgb(var(--accent))}
+.quotefig .readout strong {display:block;margin-top:4px;font:400 clamp(34px,8vw,52px)/1.05 "Instrument Serif",serif;letter-spacing:-.01em;font-variant-numeric:tabular-nums}
+.quotefig.stairs .say {min-height:3em}
+
+/* 02 / One year later */
+.quotefig .ask {margin-top:18px;font:1.25rem/1.4 "Newsreader Variable",serif;text-wrap:balance}
+.quotefig .guess {display:grid;grid-template-columns:1fr 3.2rem;align-items:center;gap:14px;margin-top:6px}
+.quotefig .guess input {width:100%;height:44px;margin:0;accent-color:rgb(var(--accent));cursor:pointer;touch-action:pan-y}
+.quotefig .guess output {font:400 40px/1 "Instrument Serif",serif;text-align:right;font-variant-numeric:tabular-nums}
+.quotefig .crowd {display:grid;grid-template-columns:repeat(20,1fr);gap:clamp(4px,1vw,8px);margin-top:14px}
+.quotefig :is(.crowd,.key) i {
+  aspect-ratio:1;border-radius:50%;border:1.5px solid rgb(var(--accent));
+}
+.quotefig i[data-is=own] {background:rgb(var(--accent))}
+.quotefig i[data-is=both] {background:linear-gradient(90deg,rgb(var(--accent)) 50%,transparent 50%)}
+.quotefig :is(.crowd,.key) i[data-is=job] {border-color:rgb(var(--muted)/.75)}
+.quotefig[data-state=done] .crowd i[data-guess]:not([data-is=own]) {outline:1.5px dotted rgb(var(--accent));outline-offset:1px}
+.quotefig .key {display:flex;flex-wrap:wrap;gap:6px 22px;margin-top:16px;font-size:14px;color:rgb(var(--muted))}
+.quotefig .key span {display:inline-flex;align-items:center;gap:7px}
+.quotefig .key i {width:14px;height:14px;flex:none}
+.quotefig .key b {color:rgb(var(--text));font-weight:600;font-variant-numeric:tabular-nums}
+.quotefig.year .say {min-height:3em}
+
+/* 03 / Same work, different start */
+.quotefig .chips {display:flex;flex-wrap:wrap;gap:6px;margin-top:16px}
+.quotefig .chips button {padding:8px 14px;border-radius:99px}
+.quotefig .judges {display:grid;gap:10px;margin-top:20px}
+.quotefig .judge {display:grid;grid-template-columns:10.5rem 1fr 2.6rem;gap:14px;align-items:center}
+.quotefig .judge .who em {font-style:italic;color:rgb(var(--muted))}
+.quotefig .track {position:relative;height:30px;background:rgb(var(--line)/.06);border-radius:2px}
+.quotefig .track::after {content:"";position:absolute;left:var(--bar);top:-6px;bottom:-6px;width:2px;background:rgb(var(--text))}
+.quotefig .track i {display:block;height:100%;border-radius:2px;background:rgb(var(--metal));transition:width .45s cubic-bezier(.2,.8,.2,1),background-color .2s}
+.quotefig .judge:is([data-yes],.work) .track i {background:rgb(var(--accent))}
+.quotefig .judge.work .track i {background:rgb(var(--text)/.82)}
+.quotefig .judge strong {font:400 26px/1 "Instrument Serif",serif;color:rgb(var(--muted))}
+.quotefig .judge[data-yes] strong {color:rgb(var(--accent))}
+.quotefig.start .say {min-height:3em}
+
+/* 04 / Your three quotes */
+.quotefig .slips {display:grid;margin-top:14px}
+.quotefig .slip {display:grid;grid-template-columns:8.4rem 1fr;gap:6px 14px;align-items:center;padding:12px 0;border-bottom:1px solid rgb(var(--line)/.14)}
+.quotefig .who {font:italic 1.12rem/1.25 "Newsreader Variable",serif}
+.quotefig .opts {display:flex;flex-wrap:wrap;gap:6px}
+.quotefig .opts button {padding:8px 12px;border-radius:99px;font-size:13.5px}
+.quotefig .answer {padding-top:22px;min-height:15.5rem}
+.quotefig .call {font:clamp(38px,7vw,58px)/1.04 "Instrument Serif",serif;letter-spacing:-.02em;color:rgb(var(--accent));text-wrap:balance}
+.quotefig .why {margin-top:12px;font:1.12rem/1.5 "Newsreader Variable",serif;text-wrap:pretty}
+.quotefig .answer ul {margin-top:12px;padding-left:1.2em;font-size:14.5px}
+.quotefig .answer li {color:rgb(var(--muted))}
+.quotefig .answer li + li {margin-top:.4em}
+
+@media (max-width:540px) {
+  .quotefig {margin-inline:-.6rem}
+  .quotefig .legend {font-size:11px;letter-spacing:.02em}
+  .quotefig .stage {aspect-ratio:1/1;margin-inline:calc(-1*clamp(15px,4vw,32px) + 1px);border-radius:0}
+  .quotefig .crowd {grid-template-columns:repeat(10,1fr);gap:7px;max-width:300px;margin-inline:auto}
+  .quotefig .slip {grid-template-columns:1fr}
+  .quotefig .judge {grid-template-columns:1fr auto;gap:5px 12px}
+  .quotefig .judge .track {grid-column:1/-1;grid-row:2}
+  .quotefig.start .say {min-height:4.6em}
+  .quotefig .answer {min-height:21rem}
+  .quotefig.stairs .say {min-height:4.6em}
+}
+@media (prefers-reduced-motion:reduce) {.quotefig :is(button,.track i){transition:none}}

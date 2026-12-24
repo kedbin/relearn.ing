@@ -1,0 +1,113 @@
+---
+/**
+ * Entry 079 figures. "stairs": income at five points for employees and owners, to scale (lazily loaded Three.js; the
+ * numbers and buttons work without it). "year": guess, then see, where 100 side businesses are a year on.
+ * "start": the same work seen by three people. "desk": the reader's own three quotes.
+ */
+import './quotes.css';
+import Time from './Time.astro';
+import Room from './Room.astro';
+import { rungs, read, money, TOP, dotAt, decide, starts, seenAs, startLine, judges, WORK, BAR } from './model';
+const [opening, rest, extra] = (await Astro.slots.render('default')).split('<div data-quotes="room"></div>');
+if (!rest || extra !== undefined) throw Error('Check entry 079 room');
+const parts = rest.split(/<div data-quotes="(\w+)"><\/div>/);
+if (parts.filter((_, i) => i % 2).join() !== 'stairs,year,start,desk') throw Error('Check entry 079 figures');
+const top = read(TOP);
+const first = decide({ boss: 'none', market: 'unknown', customer: 'none', cushion: 'none' });
+const wrong = starts[2];
+const rows = [
+  { key: 'boss', who: 'Your boss', options: [['none', 'Nothing yet'], ['soon', '“Soon”'], ['dated', 'A date and a number']] },
+  { key: 'market', who: 'Another employer', options: [['unknown', 'Haven’t asked'], ['similar', 'About the same'], ['better', '10% better, in writing']] },
+  { key: 'customer', who: 'A stranger', options: [['none', 'No sale yet'], ['once', 'Paid once'], ['repeat', 'Paid again'], ['half', 'Half my pay, 6 months']] },
+  { key: 'cushion', who: 'And your savings', options: [['none', 'Almost none'], ['some', 'Some'], ['six', '6 months of bills']] },
+];
+---
+<Fragment set:html={opening} />
+<Room />
+<Fragment set:html={parts[0]} />
+<noscript><style is:inline>.quotefig .js {display:none !important}</style></noscript>
+<quote-stairs class="quotefig stairs">
+  <div class="legend">01 / Two staircases <span>US tax records, 2000–2015 · step height = income</span></div>
+  <div class="stage" data-stage tabindex="0" role="group" aria-label="Two staircases of yearly income, one for people in a job and one for people with their own business. Use the left and right arrow keys, or the buttons below.">
+    <span class="hint js" data-hint aria-hidden="true">Walk down</span>
+    <p class="flat" data-flat>
+      <span>Yearly income, job against own business. Bottom tenth: $14,000 against $6,000. Lower quarter: $25,000 against $13,000. Middle: $41,000 against $29,000. Upper quarter: $65,000 against $78,000. Top tenth: $100,000 against $193,000.</span>
+    </p>
+  </div>
+  <div class="steps js" role="group" aria-label="Where you stand">
+    {rungs.map((r, i) => <button type="button" data-at={i} aria-pressed={i === TOP ? 'true' : 'false'} aria-label={r.place}>{r.short}</button>)}
+  </div>
+  <div class="readout">
+    <div data-side="job"><span class="k"><i class="swatch job"></i>In a job</span><strong data-job>{money(top.job)}</strong></div>
+    <div data-side="own" data-ahead><span class="k"><i class="swatch own"></i>Own business</span><strong data-own>{money(top.own)}</strong></div>
+  </div>
+  <p class="say" aria-live="polite"><b data-place>{top.place}.</b>{' '}<span data-line>{top.line}</span></p>
+  <div class="controls js">
+    <button type="button" class="primary" data-down>← Step down</button>
+    <button type="button" data-up disabled>Step up →</button>
+  </div>
+  <p class="fine">Income reported to the tax office, in 2012 dollars. Includes years when a business lost money.</p>
+</quote-stairs>
+<Fragment set:html={parts[2]} />
+<quote-year class="quotefig year" data-state="done">
+  <div class="legend">02 / One year later <span>US survey, 1996–2025 · 6,089 people</span></div>
+  <p class="ask js"><label for="quote-guess">100 people with a job start something on the side.{' '}A year later, how many run it <em>full-time</em>?</label></p>
+  <div class="guess js">
+    <input id="quote-guess" class="ph-no-capture" type="range" min="0" max="100" step="1" value="50" data-guess />
+    <output for="quote-guess" data-guess-out>50</output>
+  </div>
+  <div class="crowd" data-crowd aria-hidden="true">{Array.from({ length: 100 }, (_, i) => <i data-is={dotAt(i)}></i>)}</div>
+  <p class="key">
+    <span><i data-is="own"></i> <b data-n="own">8</b> full-time in the business</span>
+    <span><i data-is="both"></i> <b data-n="both">27</b> still both</span>
+    <span><i data-is="job"></i> <b data-n="job">65</b> just the job</span>
+  </p>
+  <p class="say" aria-live="polite" data-say>Eight run it full-time. Going back to one job isn’t failing. Many weren’t trying to leave.</p>
+  <div class="controls js"><button type="button" class="primary" data-go>Show me the year</button></div>
+</quote-year>
+<Fragment set:html={parts[4]} />
+<quote-start class="quotefig start">
+  <div class="legend">03 / Same work, different start <span>Illustration · made-up numbers</span></div>
+  <div class="chips js" role="group" aria-label="Where you start">
+    {starts.map((s) => <button type="button" class="ph-no-capture" data-start={s.id} aria-pressed={s === wrong ? 'true' : 'false'}>{s.name}</button>)}
+  </div>
+  <div class="judges" style={`--bar:${BAR}%`}>
+    <div class="judge work"><span class="who">Your actual work</span><div class="track"><i style={`width:${WORK}%`}></i></div><strong></strong></div>
+    {judges.map((who, i) => (
+      <div class="judge" data-judge data-yes={seenAs(wrong, false)[i] >= BAR ? '' : undefined}>
+        <span class="who">{who} <em>sees</em></span><div class="track"><i data-seen style={`width:${seenAs(wrong, false)[i]}%`}></i></div><strong data-answer>{seenAs(wrong, false)[i] >= BAR ? 'Yes' : 'No'}</strong>
+      </div>
+    ))}
+  </div>
+  <p class="fine">Past the upright line, the answer is yes. The top bar never changes.</p>
+  <p class="say" aria-live="polite" data-line>{startLine('boss', false)}</p>
+  <div class="controls js"><button type="button" class="ph-no-capture" data-shown aria-pressed="false">Let them see the work</button></div>
+</quote-start>
+<Fragment set:html={parts[6]} />
+<quote-desk class="quotefig desk" data-call={first.call}>
+  <div class="legend">04 / Your three quotes <span>My rule of thumb · thresholds are chosen, not researched</span></div>
+  <div class="slips js">
+    {rows.map((r) => (
+      <div class="slip" role="group" aria-labelledby={`quote-${r.key}`}>
+        <span class="who" id={`quote-${r.key}`}>{r.who}</span>
+        <div class="opts">
+          {r.options.map(([v, label], i) => <button type="button" class="ph-no-capture" data-key={r.key} data-value={v} aria-pressed={i === 0 ? 'true' : 'false'}>{label}</button>)}
+        </div>
+      </div>
+    ))}
+  </div>
+  <div class="answer" aria-live="polite">
+    <p class="call" data-title>{first.title}</p>
+    <p class="why" data-why>{first.why}</p>
+    <ul data-also>{first.also.map((x) => <li>{x}</li>)}</ul>
+  </div>
+  <noscript><p class="why">Without JavaScript, the rule in short: a written offer at least 10% higher is worth comparing after costs. A date and a number from your boss means stay for it, twelve months at most. Both means compare the whole deal. Neither, with strangers who keep paying you, means keep the job and grow the side. Leap only with half your take-home covered for six months and six months of bills in cash.</p></noscript>
+</quote-desk>
+<Time />
+<Fragment set:html={parts[8]} />
+<script>
+  import './stairs';
+  import './year';
+  import './start';
+  import './desk';
+</script>
