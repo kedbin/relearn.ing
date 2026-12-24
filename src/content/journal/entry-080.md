@@ -9,6 +9,9 @@ audioUrl: "/audio/entry-080.mp3"
 publish_social: false
 linkedin: ""
 threads: ""
+youtube_video_id: "0D4IckWU9hM"
+youtube_url: "https://www.youtube.com/watch?v=0D4IckWU9hM"
+youtube_title: "We're Measuring AI's Value All Wrong"
 draft: false
 ---
 
