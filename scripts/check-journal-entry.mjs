@@ -60,6 +60,12 @@ if (values.help || (!values.all && !values.entry && !values.filename && !values.
   process.exit(values.help ? 0 : 1);
 }
 
+const selectors = [values.all, values.entry, values.filename, values.file].filter(Boolean);
+if (selectors.length !== 1) {
+  console.error('Select exactly one of --all, --entry, --filename, or --file.');
+  process.exit(1);
+}
+
 const targetFiles = getTargetFiles(values);
 let issueCount = 0;
 
@@ -108,13 +114,21 @@ for (const filePath of targetFiles) {
     issues.push('body is empty');
   }
 
-  const canonical = buildMarkdown(attributes, body);
+  let canonical;
+  try {
+    canonical = buildMarkdown(attributes, body);
+  } catch (error) {
+    issueCount += 1;
+    console.log(`❌ ${filePath}`);
+    console.log(`   - frontmatter cannot be serialized: ${error.message}`);
+    continue;
+  }
   const needsRewrite = canonical !== rawContent;
   if (needsRewrite && !values.fix) {
     issues.push('frontmatter/body spacing is non-canonical');
   }
 
-  if (values.fix && needsRewrite) {
+  if (values.fix && needsRewrite && issues.length === 0) {
     fs.writeFileSync(filePath, canonical, 'utf8');
   }
 

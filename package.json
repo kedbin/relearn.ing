@@ -9,7 +9,7 @@
     "build": "npm run colors:check && astro build && npm run colors:check:dist",
     "preview": "astro preview",
     "test": "vitest",
-    "test:run": "node --test scripts/check-colors.test.mjs scripts/check-built-colors.test.mjs && vitest run",
+    "test:run": "node --test scripts/check-colors.test.mjs scripts/check-built-colors.test.mjs scripts/check-journal-entry.test.mjs && vitest run",
     "deploy": "npm run build && gh-pages -d dist",
     "journal:next": "node scripts/next-journal-entry.mjs",
     "journal:draft": "node scripts/create-journal-draft.mjs",
