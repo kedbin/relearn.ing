@@ -5,7 +5,10 @@ import { fileURLToPath } from 'node:url';
 // Astro page (.astro) compilation is covered by `astro build` in CI.
 export default defineConfig({
   resolve: {
-    alias: { 'astro:content': fileURLToPath(new URL('./src/test/astro-content-stub.ts', import.meta.url)) },
+    alias: {
+      'astro:content': fileURLToPath(new URL('./src/test/astro-content-stub.ts', import.meta.url)),
+      'astro:transitions/client': fileURLToPath(new URL('./src/test/astro-transitions-stub.ts', import.meta.url)),
+    },
   },
   test: {
     environment: 'jsdom',

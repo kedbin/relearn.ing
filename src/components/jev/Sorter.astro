@@ -43,6 +43,10 @@ if (parts.length !== 2) throw Error('Expected one entry 077 sorter');
 <script>import './sorter';</script>
 <style>
   mail-sorter {display:block;border-block:1px solid rgb(var(--line)/.2);padding:18px 0;font-size:14px;line-height:1.45;container-type:inline-size}
+  /* The script hides .race-head (dead Replay button) when WebGL is unavailable, but the
+     display:flex rule above outranks the hidden attribute in the cascade; this override
+     keeps the attribute authoritative. */
+  .race-head[hidden] {display:none}
   .head,.measure,.race-head,.rules,.lane-title {display:flex;align-items:center;justify-content:space-between;gap:8px}
   .head {color:rgb(var(--muted));font-size:12px;flex-wrap:wrap;margin-bottom:14px}
   .choices,.meters {display:grid;grid-template-columns:repeat(4,1fr);gap:6px}

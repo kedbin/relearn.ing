@@ -155,7 +155,7 @@ const dot = { Engineering: 'dot-eng', Life: 'dot-life', Work: 'dot-work' } as co
     <p class="status h-5 truncate font-mono text-[11px] text-faint" data-status aria-hidden="true"></p>
 
     <!-- live results panel (JS only) -->
-    <div class="panel" data-panel>
+    <div class="panel" data-panel inert>
       <div class="panel-in">
         <div class="panel-body border-t" data-panel-body>
           <div class="flex items-center justify-between gap-4 py-3">
@@ -177,6 +177,11 @@ const dot = { Engineering: 'dot-eng', Life: 'dot-life', Work: 'dot-work' } as co
 </div>
 
 <style>
+  /* The script sets the hidden attribute on this link when the selection is empty, but the
+     responsive sm:inline display rule outranks the hidden attribute at ≥640px in the cascade
+     (equal specificity, later in the built CSS), leaving a stale link visible and focusable.
+     This override keeps the attribute authoritative at every width. */
+  [data-open-journal][hidden] { display: none; }
   .plot { touch-action: pan-y; -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }
   .plot.is-on { cursor: crosshair; }
   .plot:focus-visible { outline: 2px solid rgb(var(--accent)); outline-offset: 6px; }
@@ -292,6 +297,7 @@ const dot = { Engineering: 'dot-eng', Life: 'dot-life', Work: 'dot-work' } as co
 
 <script>
   import { clamp, fracToTime, nearestIndex, indicesInRange, monthBounds, formatReadout, formatDay, summarize, timeToFrac } from './math';
+  import { setPanelOpen } from './panel';
 
   type Mode = 'idle' | 'press' | 'scrub' | 'brush' | 'edge' | 'move';
 
@@ -347,6 +353,7 @@ const dot = { Engineering: 'dot-eng', Life: 'dot-life', Work: 'dot-work' } as co
     bars.forEach((a) => (a.tabIndex = -1));
     clearBtn.tabIndex = 0;
     openJournal.tabIndex = 0;
+    setPanelOpen(panel, false); // collapsed until a selection exists: inert keeps its controls out of the tab order
 
     const hint = coarse
       ? 'Tap an entry · hold, then drag to select a window'
@@ -435,7 +442,7 @@ const dot = { Engineering: 'dot-eng', Life: 'dot-life', Work: 'dot-work' } as co
       plot.classList.toggle('has-sel', on);
       if (!on) {
         B.forEach((x) => x.a.classList.remove('in'));
-        panel.classList.remove('on');
+        setPanelOpen(panel, false);
         picked = '';
         schedule();
         return;
@@ -454,7 +461,7 @@ const dot = { Engineering: 'dot-eng', Life: 'dot-life', Work: 'dot-work' } as co
         if (idx.join(',') !== picked.split('|')[0]) renderRows(idx);
         picked = key;
       }
-      panel.classList.add('on');
+      setPanelOpen(panel, true);
       schedule();
     }
     function renderRows(idx: number[]) {

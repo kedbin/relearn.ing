@@ -109,3 +109,11 @@ const ext = { target: '_blank', rel: 'noopener noreferrer' };
   }
   document.addEventListener('astro:page-load', initShare);
 </script>
+
+<style>
+  /* The hidden attribute must beat .btn-line's display:inline-flex. Tailwind preflight's
+     [hidden]{display:none} and .btn-line share specificity (0,1,0) and .btn-line comes later
+     in the built CSS, so without this override the Share button renders as a dead control on
+     browsers without navigator.share (the script never unhides or binds it there). */
+  [data-native-share][hidden] { display: none; }
+</style>

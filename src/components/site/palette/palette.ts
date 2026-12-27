@@ -13,6 +13,7 @@ const SEARCH_ICON =
 
 let data: EntryLite[] | null = null;
 let loading: Promise<void> | null = null;
+let failed = false;
 let fuse: Fuse<EntryLite> | null = null;
 
 let root: HTMLDivElement | null = null;
@@ -32,24 +33,38 @@ function el<K extends keyof HTMLElementTagNameMap>(tag: K, cls = '', text?: stri
 }
 
 function loadData(): Promise<void> {
-  loading ??= fetch('/search.json')
-    .then((r) => r.json() as Promise<EntryLite[]>)
-    .catch(() => [] as EntryLite[])
-    .then((d) => {
-      data = d;
-      fuse = new Fuse(d, {
-        keys: [
-          { name: 'title', weight: 3 },
-          { name: 'summary', weight: 1.5 },
-          { name: 'topic', weight: 1 },
-          { name: 'no', weight: 2 },
-        ],
-        threshold: 0.38,
-        ignoreLocation: true,
-        minMatchCharLength: 2,
+  if (!loading) {
+    failed = false;
+    loading = fetch('/search.json')
+      .then((r) => {
+        if (!r.ok) throw new Error(`search index: HTTP ${r.status}`);
+        return r.json() as Promise<unknown>;
+      })
+      .then((d) => {
+        if (!Array.isArray(d)) throw new Error('search index: expected an array of entries');
+        data = d as EntryLite[];
+        fuse = new Fuse(data, {
+          keys: [
+            { name: 'title', weight: 3 },
+            { name: 'summary', weight: 1.5 },
+            { name: 'topic', weight: 1 },
+            { name: 'no', weight: 2 },
+          ],
+          threshold: 0.38,
+          ignoreLocation: true,
+          minMatchCharLength: 2,
+        });
+        if (open) update();
+      })
+      .catch(() => {
+        // A transient failure must not poison the session: reset so the next open retries,
+        // and say so honestly instead of showing "0 entries" and no results forever.
+        data = null;
+        failed = true;
+        loading = null;
+        if (open) update();
       });
-      if (open) update();
-    });
+  }
   return loading;
 }
 
@@ -143,7 +158,13 @@ function update() {
   count.textContent = data ? `${data.length} entries` : '';
   if (!data) {
     items = [];
-    list.append(el('li', 'px-3 py-8 text-center text-sm text-muted', 'Loading the notebook…'));
+    list.append(
+      el(
+        'li',
+        'px-3 py-8 text-center text-sm text-muted',
+        failed ? 'Couldn’t load the index — check your connection, then reopen search.' : 'Loading the notebook…',
+      ),
+    );
     input.removeAttribute('aria-activedescendant');
     return;
   }
@@ -224,11 +245,13 @@ export function openPalette(query?: string) {
     open = true;
   }
   active = 0;
+  // Start a retry before the first render so a reopen after a failure shows "Loading…"
+  // while the request is in flight, not the previous failure message.
+  if (!data) void loadData();
   update();
   input.focus();
   const end = input.value.length;
   input.setSelectionRange(end, end);
-  if (!data) void loadData();
 }
 
 export function close(restoreFocus = true) {
