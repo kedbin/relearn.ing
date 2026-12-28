@@ -1,0 +1,52 @@
+---
+const parts=(await Astro.slots.render('default')).split('<div data-wheel="handoff"></div>');
+if(parts.length!==2) throw Error('Expected one handoff in entry 081');
+---
+<Fragment set:html={parts[0]}/>
+<journal-wheel hidden class="ph-no-capture not-prose" role="group" aria-label="Pass the wheel">
+  <div class="row top"><span data-who></span><span data-left></span></div>
+  <svg viewBox="-145 -105 290 210" tabindex="0" role="group" aria-label="Left and right choose a weight. Up moves towards the hub. Down moves out." >
+    <defs><pattern id="wheel-grid" width="14" height="14" patternUnits="userSpaceOnUse"><circle cx="2" cy="2" r="0.8" fill="currentColor" opacity="0.17"/></pattern></defs>
+    <rect x="-145" y="-100" width="290" height="200" fill="url(#wheel-grid)"/>
+    <path d="M-141 81L141 103" stroke="currentColor" stroke-width="2"/>
+    <g data-rim>
+      <circle r="89" fill="none" stroke="currentColor" stroke-width="5"/>
+      <circle r="82" fill="none" stroke="currentColor" opacity="0.25"/>
+      {[0,1,2,3].map(i=><g data-spoke={i} transform={`rotate(${i*90-45})`}>
+        <path d="M0 0H85" stroke="currentColor" stroke-width="3"/>
+        {[21,40,59,78].map(cx=><circle cx={cx} r="3.5" class="notch" stroke="currentColor"/>)}
+        <g data-weight><circle r="12" fill="currentColor" class="weight" stroke-width="2"/>
+          <text transform={`rotate(${45-i*90})`} y="4" text-anchor="middle" font-size="12" font-weight="700"></text>
+        </g><rect x="10" y="-23" width="86" height="46" fill="transparent"/>
+      </g>)}
+      <circle r="7" fill="currentColor"/>
+    </g>
+  </svg>
+  <div class="row stats"><span>Your wheel<strong data-shared></strong></span><span><span data-label></span><strong data-fresh></strong></span></div>
+  <div class="tracks" aria-hidden="true"><span data-car1></span><span data-car2></span></div>
+  <div class="row" data-controls><button data-in>Towards the hub</button><button data-out>Towards the rim</button></div>
+  <button data-next hidden></button>
+  <div data-msg role="status" aria-live="polite"></div>
+  <div class="row foot"><span>Made-up times. Numbers show who moved each weight.</span><button data-reset>Reset</button></div>
+</journal-wheel>
+<Fragment set:html={parts[1]}/>
+<style>
+  journal-wheel{display:block;margin:1.3rem 0;background:rgb(var(--surface));padding:clamp(12px,3vw,24px);border-radius:16px;font:15px/1.45 system-ui;color:rgb(var(--text))}
+  .tracks{display:grid;gap:8px;margin:0 10px 15px;border-right:1px dashed rgb(var(--muted))}
+  .tracks span{display:block;height:7px;background:linear-gradient(rgb(var(--line)/.18),rgb(var(--line)/.18)) center/100% 1px no-repeat}
+  .tracks span::before{content:'';display:block;border:2px solid currentColor;background:rgb(var(--bg));border-radius:50%;width:11px;height:11px;position:relative;top:-2px;left:var(--progress,0%);transform:translateX(-50%)}
+  .tracks span:first-child{color:rgb(var(--accent))}
+  @property --progress{syntax:'<percentage>';inherits:true;initial-value:0%}
+  [hidden]{display:none!important}.row{display:flex;align-items:center;justify-content:space-between;gap:8px}.top{font:600 13px monospace;letter-spacing:.04em}
+  svg{width:100%;height:clamp(182px,46vw,248px);display:block;touch-action:pan-y;margin:6px 0;user-select:none}
+  [data-spoke]{cursor:grab;touch-action:none}.notch,text{fill:rgb(var(--bg))}.weight{stroke:rgb(var(--bg));filter:drop-shadow(0 2px 2px rgb(var(--scrim)/.18))}
+  [data-spoke][data-active],.stats>span:first-child{color:rgb(var(--accent))}
+  .stats,.foot{border-top:1px solid rgb(var(--line)/.17);font-size:13px}.stats{padding:10px 0 14px}.stats strong{display:block;font:28px Georgia;color:inherit}
+  button{cursor:pointer;border:1px solid currentColor;color:rgb(var(--accent));background:rgb(var(--bg));border-radius:8px;min-height:46px;font:600 14px system-ui;flex:1;padding:6px}
+  button:disabled{opacity:.5;cursor:default}button:focus-visible,svg:focus-visible{outline:3px solid rgb(var(--accent));outline-offset:3px}
+  [data-next]{width:100%;color:rgb(var(--bg));background:rgb(var(--accent))}[data-msg]{min-height:3.1em;margin:12px 0}
+  .foot{color:rgb(var(--muted))}[data-reset]{border:none;flex:none;background:none;text-decoration:underline}
+</style>
+<script>
+  import './wheel';
+</script>
